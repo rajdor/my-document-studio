@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8CndHyQe95Bc7MOtNMkO0WxVEiTNPPMB3Y7rA9D5CpM=' 'sha256-QTsHcMKrAk2HTNCT2KY62MVt7T498zlZqYCwJimAj+E=' 'sha256-M6SWFqrQoifkqEPzYVvh9EYzKZBy3GChxVramkRkJyw=' 'sha256-Q6xwmXwYScZvt3K/5YcpDokYjCO+8Wpa0nCZJxH3hp0=' 'sha256-tz6gPCaTFOaMbTi+Rg5TT00+dcG2IvTmpPXLDsWLXPg=' 'sha256-Xb06wJlCoyULBRwa0fQaLHG48GMbSayOtyDbobYKNpM=' 'sha256-e5CVI2FnVCxhGVvba1lnWTZA6VBcn9fFnyGGnG1F5bI='; style-src 'unsafe-inline' data:; img-src data: blob:; font-src data:; connect-src data: blob:; frame-src 'self' blob: data:; child-src 'self' blob: data:; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8CndHyQe95Bc7MOtNMkO0WxVEiTNPPMB3Y7rA9D5CpM=' 'sha256-QTsHcMKrAk2HTNCT2KY62MVt7T498zlZqYCwJimAj+E=' 'sha256-M6SWFqrQoifkqEPzYVvh9EYzKZBy3GChxVramkRkJyw=' 'sha256-8KZgZSTmezILHxotPvytyKBxZG+8eHuqRb9XUoDIVqw=' 'sha256-DffHad2T8vGlkiyTWu/fDJVlnnm0kZskpzk4ApM3AEo=' 'sha256-Xb06wJlCoyULBRwa0fQaLHG48GMbSayOtyDbobYKNpM=' 'sha256-FsgRi9Io1ZYLCNEN6upOB0tgnWqLwhXazmj3rmG0R1Y='; style-src 'unsafe-inline' data:; img-src data: blob:; font-src data:; connect-src data: blob:; frame-src 'self' blob: data:; child-src 'self' blob: data:; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Document Studio</title>
 <style id="doc-css">body { margin: 0; }
@@ -790,7 +790,7 @@ html.de-open, html.de-open body { overflow: hidden; }
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Offline by design: nothing may be loaded from or sent to the network, even by a hostile diagram file. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-M6SWFqrQoifkqEPzYVvh9EYzKZBy3GChxVramkRkJyw=' 'sha256-Q6xwmXwYScZvt3K/5YcpDokYjCO+8Wpa0nCZJxH3hp0='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-M6SWFqrQoifkqEPzYVvh9EYzKZBy3GChxVramkRkJyw=' 'sha256-8KZgZSTmezILHxotPvytyKBxZG+8eHuqRb9XUoDIVqw='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src data: blob:; base-uri 'none'; form-action 'none'">
 <title>Diagram Studio</title>
 <style>
 :root {
@@ -843,7 +843,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .tb svg { width: 18px; height: 18px; }
 .tbsep { width: 1px; height: 22px; background: var(--chrome2); margin: 0 6px; flex: none; }
 #zoomLabel { min-width: 52px; font: 12px ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace; color: var(--muted); }   /* as in Data Model and Mind Map Studio */
-.tbspacer { flex: 1 0 8px; }   /* zoom, style, Screenshot and Export (or Cancel and Done) sit at the right, as in the other studios */
+.tbspacer { flex: 1 0 8px; }   /* zoom, style, Screenshot and Export (then Cancel and Done inside Document Studio) sit at the right, as in the other studios */
 #toolbar .tb.endbtn { margin-left: 8px; }
 
 /* main */
@@ -5240,16 +5240,18 @@ function runCommand(id) {
 }
 
 /* ---------- menus ---------- */
+// the File menu's exports, the same on its own and inside Document Studio (contract, Exports): draw.io, PNG, SVG, then PDF
+const EXPORTS = [{ t: 'Export draw.io (Gliffy compatible)…', c: 'exportGliffy' }, { t: 'Export PNG…', c: 'exportPng' }, { t: 'Export SVG', c: 'exportSvg' }, { t: 'Export PDF', c: 'exportPdf' }];
 function menuDefs() {
   const pg = page(), has = S.sel.length > 0, multi = topUnits(selCells()).length > 1;
   const chk = (v) => ({ check: !!v });
   return {
     File: S.embed ? [
-      { t: 'Done', c: 'embedDone', sc: 'put it into the document' }, { t: 'Cancel', c: 'embedCancel' }
+      { t: 'Done', c: 'embedDone', sc: 'put it into the document' }, { t: 'Cancel', c: 'embedCancel' }, '-', ...EXPORTS
     ] : [
       { t: 'New', c: 'new' }, { t: 'Open…', c: 'open', sc: 'Ctrl+O' }, { t: 'Open recent', sub: recentMenu() }, '-',
       { t: 'Save', c: 'save', sc: 'Ctrl+S' }, { t: 'Save as…', c: 'saveAs', sc: 'Ctrl+Shift+S' }, '-',
-      { t: 'Export draw.io (Gliffy compatible)…', c: 'exportGliffy' }, { t: 'Export PNG…', c: 'exportPng' }, { t: 'Export SVG', c: 'exportSvg' }, { t: 'Export PDF', c: 'exportPdf' }, '-',
+      ...EXPORTS, '-',
       { t: 'Recover autosaved work…', c: 'restoreAutosave' }, { t: 'Load test diagram', c: 'testDiagram' }
     ],
     Edit: [
@@ -5336,7 +5338,7 @@ function buildToolbar() {
   const B = (ic, title, cmd, extra) => { const b = document.createElement('button'); b.className = 'tb'; b.title = title; b.innerHTML = icon(ic) + (extra || ''); b.onclick = () => runCommand(cmd); b.dataset.cmd = cmd; if (TOOL[cmd]) b.dataset.tool = TOOL[cmd]; tb.appendChild(b); return b; };
   const sep = () => { const s = document.createElement('div'); s.className = 'tbsep'; tb.appendChild(s); };
   // the same order as Data Model Studio and Mind Map Studio: file and edit tools at the left; at the right zoom, then the
-  // diagram style and Screenshot mode, then Export on its own or Cancel and Done inside Document Studio
+  // diagram style and Screenshot mode, then Export, and Cancel and Done inside Document Studio
   if (!S.embed) { B('newDoc', 'New diagram (a new file)', 'new'); B('open', 'Open (Ctrl+O)', 'open'); B('save', 'Save (Ctrl+S)', 'save').id = 'saveBtn'; sep(); }
   B('undo', 'Undo (Ctrl+Z)', 'undo'); B('redo', 'Redo (Ctrl+Y)', 'redo'); B('trash', 'Delete (Del)', 'delete'); sep();
   B('line', 'Add a line (or drag from any connection point)', 'addLine', '<span>Line</span>'); sep();
@@ -5350,8 +5352,8 @@ function buildToolbar() {
   B('zoomIn', 'Zoom in (Ctrl++)', 'zoomIn'); sep(); B('fit', 'Fit to screen (Ctrl+Shift+H)', 'fit', '<span>Fit</span>'); sep();
   const sk = B('st_outline', 'Diagram style: how this diagram and its picture look', 'styleMenu'); sk.id = 'styleBtn'; sk.setAttribute('aria-haspopup', 'menu'); sep();
   const cb = B('fit', 'Screenshot mode: only the diagram, for a clean screenshot (click again to leave)', 'toggleClean'); cb.id = 'cleanBtn'; cb.innerHTML = icon('camera'); cb.setAttribute('aria-label', 'Screenshot'); cb.setAttribute('aria-pressed', 'false');
-  if (!S.embed) { sep(); const ex = B('exportI', 'Export: draw.io, PNG, SVG or PDF', 'exportMenu', '<span>Export</span>'); ex.id = 'exportBtn'; ex.setAttribute('aria-haspopup', 'menu'); }
-  else {
+  sep(); const ex = B('exportI', 'Export: draw.io, PNG, SVG or PDF', 'exportMenu', '<span>Export</span>'); ex.id = 'exportBtn'; ex.setAttribute('aria-haspopup', 'menu');
+  if (S.embed) {
     const cn = B('undo', 'Close without changing the document', 'embedCancel'); cn.id = 'embedCancel'; cn.innerHTML = '<span>Cancel</span>'; cn.classList.add('outlined', 'endbtn');
     const dn = B('tick', 'Put this diagram into the document', 'embedDone', '<span>Done</span>'); dn.id = 'embedDone'; dn.classList.add('primary');
   }
@@ -6165,6 +6167,7 @@ function buildFormat() {
   if (edges.length) formatLine(edges);
   if (verts.length || labels.length || S.editing) formatText(verts.concat(labels), edges);
   if (cs.length === 1 && !first.e && !first.isEdgeLabel) formatGeometry(first);
+  else if (sizeTargets().length > 1) formatSizeOfMany(sizeTargets());
   if (cs.length === 1 && isConnectable(first)) formatPoints(first);
   formatArrange(cs);
 }
@@ -6415,14 +6418,33 @@ function formatGeometry(c) {
   r1.appendChild(mkNum(c.x, (v) => moveTo(v, c.y))); r1.appendChild(mkNum(c.y, (v) => moveTo(c.x, v)));
   if (!isGroup(c)) {
     const r2 = frow(s, 'W, H');
-    r2.appendChild(mkNum(c.w, (v) => mutate(() => { const cc = cellCenter(c); c.w = Math.max(4, v); if (cellRot(c)) c.x = cc.x - c.w / 2; }), 1, 4));
-    r2.appendChild(mkNum(c.h, (v) => mutate(() => { const cc = cellCenter(c); c.h = Math.max(4, v); if (cellRot(c)) c.y = cc.y - c.h / 2; }), 1, 4));
+    r2.appendChild(mkNum(c.w, (v) => mutate(() => setCellSize(c, 'w', v)), 1, 4));
+    r2.appendChild(mkNum(c.h, (v) => mutate(() => setCellSize(c, 'h', v)), 1, 4));
     const r3 = frow(s, 'Rotation'); r3.appendChild(mkNum(cellRot(c), (v) => mutate(() => setStyle(c.style, 'rotation', ((v % 360) + 360) % 360 || null)), 15));
     r3.appendChild(mkBtn('↺', () => mutate(() => setStyle(c.style, 'rotation', ((cellRot(c) - 90) % 360 + 360) % 360 || null)), '', 'Rotate left 90°'));
     r3.appendChild(mkBtn('↻', () => mutate(() => setStyle(c.style, 'rotation', ((cellRot(c) + 90) % 360) || null)), '', 'Rotate right 90°'));
   }
   // locked means fixed in place: position, size and rotation can't change (text and colours still can)
   if (isLocked(c)) { s.querySelectorAll('input, button').forEach(i => { i.disabled = true; }); const h = document.createElement('p'); h.className = 'hint'; h.textContent = 'Locked: unlock (Ctrl+L) to move, resize or rotate.'; s.appendChild(h); }
+}
+// A typed width or height: at least 4; the top left stays put, or the centre when the shape is rotated.
+function setCellSize(c, which, v) {
+  const cc = cellCenter(c);
+  if (which === 'w') { c.w = Math.max(4, v); if (cellRot(c)) c.x = cc.x - c.w / 2; }
+  else { c.h = Math.max(4, v); if (cellRot(c)) c.y = cc.y - c.h / 2; }
+}
+// The shapes a typed size applies to: the selected shapes, not lines, line labels, groups or locked shapes (as Match size).
+const sizeTargets = () => topUnits(selCells()).filter(c => !c.e && !c.isEdgeLabel && !isGroup(c) && !isLocked(c));
+// Several shapes selected: W and H typed once set every one of them (one undo step). A box is empty when they differ.
+function formatSizeOfMany(cs) {
+  const s = fsec('Size'), r = frow(s, 'W, H');
+  for (const k of ['w', 'h']) {
+    const same = cs.every(c => Math.abs(c[k] - cs[0][k]) < 0.005), i = mkNum(same ? cs[0][k] : '', (v) => mutate(() => { for (const c of cs) setCellSize(c, k, v); }), 1, 4);
+    if (!same) { i.value = ''; i.placeholder = 'mixed'; }
+    i.title = (k === 'w' ? 'Width' : 'Height') + ' of all ' + cs.length + ' selected shapes';
+    r.appendChild(i);
+  }
+  const h = document.createElement('p'); h.className = 'hint'; h.textContent = 'Applies to all ' + cs.length + ' selected shapes' + (topUnits(selCells()).some(c => !c.e && !c.isEdgeLabel && (isGroup(c) || isLocked(c))) ? ' (not groups or locked shapes)' : '') + '.'; s.appendChild(h);
 }
 function formatPoints(c) {
   const s = fsec('Connection points');
@@ -7383,7 +7405,7 @@ window.DiagramStudio = { loadRecent, reopenRecentDb: () => { idbReady = null; },
    Only messages whose source is window.parent are accepted. The host may be a file:// or srcdoc page (origin "null"),
    so the source is checked, not the origin, and replies go to '*'. The editor runs normally until a diagram:init arrives. */
 const EMBED = { inFrame: (() => { try { return window.parent !== window; } catch (e) { return true; } })(), title: '', lastDirty: null, seq: 0, given: false };   // given: the diagram came from the host
-const EMBED_BLOCKED = new Set(['new', 'open', 'save', 'saveAs', 'exportGliffy', 'exportPng', 'exportSvg', 'exportPdf', 'restoreAutosave', 'testDiagram']);
+const EMBED_BLOCKED = new Set(['new', 'open', 'save', 'saveAs', 'restoreAutosave', 'testDiagram']);   // the exports stay: the document owns the diagram's file, not its pictures (contract, Exports)
 function embedPost(msg) { try { window.parent.postMessage(msg, '*'); } catch (e) { } }
 function embedStart() {
   if (!EMBED.inFrame) return;
@@ -7491,7 +7513,7 @@ Object.assign(window.DiagramStudio, { menuDefs, mkHsvPicker, hexToHsv, hsvToHex,
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tz6gPCaTFOaMbTi+Rg5TT00+dcG2IvTmpPXLDsWLXPg='; style-src 'unsafe-inline'; img-src blob: data:; font-src data:; connect-src https://api.anthropic.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DffHad2T8vGlkiyTWu/fDJVlnnm0kZskpzk4ApM3AEo='; style-src 'unsafe-inline'; img-src blob: data:; font-src data:; connect-src https://api.anthropic.com; base-uri 'none'; form-action 'none'">
 <title>Data Model Studio</title>
 <style>
 :root,[data-cskin]{
@@ -7686,7 +7708,7 @@ body.shot main{grid-template-columns:1fr!important}
 body.shot #bShot{background:var(--accent-soft);color:var(--accent)}
 body.shot .insp,body.shot .chat,body.shot .pulltab,body.shot .hintbar,body.shot .mtabs,body.shot #legend,body.shot #helpPop{display:none!important}
 body.shot #svg{top:0;height:100%}
-html.embedded #bNew,html.embedded #bOpen,html.embedded #bSave,html.embedded .qdiv,html.embedded .xdiv,html.embedded #bExport,html.embedded #saveSt,html.embedded #mClaude,html.embedded #keybox,html.embedded #drop{display:none!important}
+html.embedded #bNew,html.embedded #bOpen,html.embedded #bSave,html.embedded .qdiv,html.embedded #saveSt,html.embedded #mClaude,html.embedded #keybox,html.embedded #drop{display:none!important}
 .tbtn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .tbtn{display:inline-flex;align-items:center;gap:6px;height:30px;border:var(--ctl-border,1px solid var(--line));background:var(--card);border-radius:var(--r-btn,8px);box-shadow:var(--raise,none);padding:5px 10px;font-size:13px;white-space:nowrap}
 .tbtn:hover{border-color:var(--line-2);background:var(--panel-2)}
@@ -14474,9 +14496,10 @@ $('#bRevisit').onclick = () => {
 /* menu bar */
 function menuItems(name) {
   const E = EMBED.on, sel = selectedNodes().length, lm = view.labelMode, dv = detailView();
+  // the same on its own and inside Document Studio (contract, Exports): the document owns the model's file, not its pictures
+  const exports = [{ label: 'Export draw.io file', fn: saveDrawio }, { label: 'Export PNG', fn: exportPNG }, { label: 'Export SVG', fn: exportSVG }, { label: 'Copy as draw.io (clipboard)', fn: copyDrawio }];
   const M_ = {
-    file: E ? [{ label: 'Done', sub: 'put it into the document', fn: embedDone }, { label: 'Cancel', fn: embedCancel }] : [{ label: 'New', fn: newModel }, { label: 'Open…', sub: 'Ctrl+O', fn: openFile }, '-', { label: 'Save', sub: 'Ctrl+S', fn: () => saveFile(false) }, { label: 'Save as…', sub: 'Ctrl+Shift+S', fn: () => saveFile(true) }, '-',
-      { label: 'Export draw.io file', fn: saveDrawio }, { label: 'Export PNG', fn: exportPNG }, { label: 'Export SVG', fn: exportSVG }, { label: 'Copy as draw.io (clipboard)', fn: copyDrawio }],
+    file: E ? [{ label: 'Done', sub: 'put it into the document', fn: embedDone }, { label: 'Cancel', fn: embedCancel }, '-', ...exports] : [{ label: 'New', fn: newModel }, { label: 'Open…', sub: 'Ctrl+O', fn: openFile }, '-', { label: 'Save', sub: 'Ctrl+S', fn: () => saveFile(false) }, { label: 'Save as…', sub: 'Ctrl+Shift+S', fn: () => saveFile(true) }, '-', ...exports],
     edit: [{ label: 'Undo', sub: 'Ctrl+Z', fn: undo, dis: !undoStack.length }, { label: 'Redo', sub: 'Ctrl+Y', fn: redo, dis: !redoStack.length }, '-',
       { label: 'Cut', sub: 'Ctrl+X', fn: () => copySelected(true), dis: !sel }, { label: 'Copy', sub: 'Ctrl+C', fn: () => copySelected(false), dis: !sel }, { label: 'Paste', sub: 'Ctrl+V', fn: () => pasteClip(DMS_CLIP), dis: !DMS_CLIP },
       { label: 'Duplicate', sub: 'Ctrl+D', fn: duplicateSelected, dis: !sel }, { label: 'Delete', sub: 'Del', fn: deleteSelection, dis: !hasSelection() }, '-',
@@ -14589,7 +14612,7 @@ window.addEventListener('resize', debounce(() => { if (view.mode3d) kick(); else
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Xb06wJlCoyULBRwa0fQaLHG48GMbSayOtyDbobYKNpM=' 'sha256-e5CVI2FnVCxhGVvba1lnWTZA6VBcn9fFnyGGnG1F5bI='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Xb06wJlCoyULBRwa0fQaLHG48GMbSayOtyDbobYKNpM=' 'sha256-FsgRi9Io1ZYLCNEN6upOB0tgnWqLwhXazmj3rmG0R1Y='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src data: blob:; base-uri 'none'; form-action 'none'">
 <title>Mind Map Studio</title>
 <style>
 :root{
@@ -14895,7 +14918,7 @@ body.shot #bShot{background:var(--accent-soft);color:var(--accent)}
   <div class="pill"><button data-act="child" data-tb="subtopic" title="Add a subtopic (Tab)"><span class="lbltxt">Subtopic</span></button><button data-act="sibling" data-tb="rows" title="Add a topic after (Enter)"><span class="lbltxt">Topic</span></button><button data-act="rel" data-tb="relationship" title="Relationship between two topics (Ctrl+L)"><span class="lbltxt">Relationship</span></button><button data-act="boundary" data-tb="boundary" title="Boundary around a topic and its subtopics (Ctrl+Shift+B)"><span class="lbltxt">Boundary</span></button><span class="div"></span><button data-act="collapse" data-tb="collapse" title="Collapse all"></button><button data-act="expand" data-tb="expand" title="Expand all"></button></div>
   <div class="spacer"></div>
   <div class="pill"><button data-act="zout" data-tool="zoom-out" data-tb="zoomOut" title="Zoom out (Ctrl+-)"></button><span class="zoomv" id="zoomv" data-tool="zoom">100%</span><button data-act="zin" data-tool="zoom-in" data-tb="zoomIn" title="Zoom in (Ctrl++)"></button><span class="div"></span><button data-act="fit" data-tool="fit" data-tb="fit" title="Fit to screen (Ctrl+Shift+H)"><span class="lbltxt">Fit</span></button></div>
-  <div class="pill"><button id="bStyle" data-act="style" data-tool="style" data-tb="palette" title="Map style: how this map and its picture look" aria-haspopup="menu"><span id="styleName">Blueprint</span><i data-tb="chev" class="chev"></i></button><span class="div"></span><button id="bShot" data-act="shot" data-tool="screenshot" data-tb="camera" title="Screenshot mode: only the map, for a clean screenshot (click again to leave)" aria-label="Screenshot" aria-pressed="false"></button><span class="div notembed"></span><button class="notembed" data-act="export" data-tool="export" data-tb="export" title="Export: Excel, CSV, FreeMind, PNG or SVG" aria-haspopup="menu"><span class="lbltxt">Export</span></button></div>
+  <div class="pill"><button id="bStyle" data-act="style" data-tool="style" data-tb="palette" title="Map style: how this map and its picture look" aria-haspopup="menu"><span id="styleName">Blueprint</span><i data-tb="chev" class="chev"></i></button><span class="div"></span><button id="bShot" data-act="shot" data-tool="screenshot" data-tb="camera" title="Screenshot mode: only the map, for a clean screenshot (click again to leave)" aria-label="Screenshot" aria-pressed="false"></button><span class="div"></span><button data-act="export" data-tool="export" data-tb="export" title="Export: Excel, CSV, FreeMind, PNG or SVG" aria-haspopup="menu"><span class="lbltxt">Export</span></button></div>
   <button class="tbtn embonly" id="bCancel" data-tool="cancel" title="Close without changing the document" hidden><span>Cancel</span></button>
   <button class="tbtn primary embonly" id="bDone" data-tool="done" data-tb="tick" title="Put this mind map into the document" hidden><span>Done</span></button>
 </nav>
@@ -17063,7 +17086,8 @@ function exportItems() {
   return [['xlsx', 'Excel workbook (.xlsx)'], ['csv', 'CSV (.csv)'], ['mm', 'FreeMind map (.mm)'], ['png', 'PNG picture'], ['svg', 'SVG picture']].map(([k, l]) => ({ label: l, fn: () => exportAs(k) }));
 }
 const MENUS = {
-  file: () => EMBED.on ? [{ label: 'Done', sub: 'put it into the document', fn: () => embedDone() }, { label: 'Cancel', fn: () => embedCancel() }] : [{ label: 'New', fn: ACTS.new }, { label: 'Open\u2026', key: 'Ctrl+O', fn: ACTS.open }, { label: 'Import', items: importItems() }, '-', { label: 'Save', key: 'Ctrl+S', fn: ACTS.save }, { label: 'Save as\u2026', key: 'Ctrl+Shift+S', fn: ACTS.saveas }, '-', ...exportItems().map(it => Object.assign({}, it, { label: 'Export ' + it.label }))],
+  // the exports are the same on its own and inside Document Studio (contract, Exports): the document owns the map's file, not its pictures
+  file: () => EMBED.on ? [{ label: 'Done', sub: 'put it into the document', fn: () => embedDone() }, { label: 'Cancel', fn: () => embedCancel() }, '-', ...exportItems().map(it => Object.assign({}, it, { label: 'Export ' + it.label }))] : [{ label: 'New', fn: ACTS.new }, { label: 'Open\u2026', key: 'Ctrl+O', fn: ACTS.open }, { label: 'Import', items: importItems() }, '-', { label: 'Save', key: 'Ctrl+S', fn: ACTS.save }, { label: 'Save as\u2026', key: 'Ctrl+Shift+S', fn: ACTS.saveas }, '-', ...exportItems().map(it => Object.assign({}, it, { label: 'Export ' + it.label }))],
   edit: () => [{ label: 'Undo', key: 'Ctrl+Z', dis: !undoStack.length, fn: ACTS.undo }, { label: 'Redo', key: 'Ctrl+Y', dis: !redoStack.length, fn: ACTS.redo }, '-',
     { label: 'Cut', key: 'Ctrl+X', dis: !sel.length, fn: () => document.execCommand('cut') }, { label: 'Copy', key: 'Ctrl+C', dis: !sel.length, fn: () => document.execCommand('copy') }, { label: 'Paste', key: 'Ctrl+V', fn: () => toast('Press Ctrl+V to paste topics or an indented list.') },
     { label: 'Delete', key: 'Del', dis: !sel.length && !selRel, fn: ACTS.del }, '-', { label: 'Select all', key: 'Ctrl+A', fn: ACTS.selectAll }, '-',

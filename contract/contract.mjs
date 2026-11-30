@@ -216,7 +216,7 @@ export const iconsDiffer = (map, masters) => {
 };
 export const TOOLS = {
   solo: ['new', 'open', 'save', 'undo', 'redo', 'delete', 'zoom-out', 'zoom', 'zoom-in', 'fit', 'style', 'screenshot', 'export'],
-  embed: ['undo', 'redo', 'delete', 'zoom-out', 'zoom', 'zoom-in', 'fit', 'style', 'screenshot', 'cancel', 'done']
+  embed: ['undo', 'redo', 'delete', 'zoom-out', 'zoom', 'zoom-in', 'fit', 'style', 'screenshot', 'export', 'cancel', 'done']
 };
 const TOOL_KEYS = { open: '(Ctrl+O)', save: '(Ctrl+S)', undo: '(Ctrl+Z)', redo: '(Ctrl+Y)', delete: '(Del)', 'zoom-out': '(Ctrl+-)', 'zoom-in': '(Ctrl++)', fit: '(Ctrl+Shift+H)' };
 const TOOL_TIPS = { new: 'New ', open: 'Open', save: 'Save', undo: 'Undo', redo: 'Redo', delete: 'Delete', 'zoom-out': 'Zoom out', 'zoom-in': 'Zoom in', fit: 'Fit to screen', screenshot: 'Screenshot mode: only the ', export: 'Export: ', cancel: 'Close without changing the document', done: 'Put this ' };
@@ -284,10 +284,21 @@ export function toolbarProblems(tb, embedded) {
 // menus: { File: [{ t, sc } or '-'], ... } in menu bar order; sc is the shortcut or the note at the right.
 const item = i => i === '-' ? '-' : i.t + (i.sc ? ' [' + i.sc + ']' : '');
 const keep = (items, labels, map = x => x) => { const out = []; for (const i of items) { const s = i === '-' ? '-' : labels.includes(map(i.t)) ? item(Object.assign({}, i, { t: map(i.t) })) : null; if (s === null || (s === '-' && (!out.length || out[out.length - 1] === '-')) || (s !== '-' && s === out[out.length - 1])) continue; out.push(s); } while (out[out.length - 1] === '-') out.pop(); return out; };
+// Exports (the same in both modes): each named "Export ...", a PNG and an SVG among them, and draw.io before PNG before SVG.
+export function exportProblems(file) {
+  const p = [], ex = file.filter(i => i !== '-' && /^Export /.test(i.t)).map(i => i.t), at = re => ex.findIndex(t => re.test(t));
+  const dio = at(/draw\.io/i), png = at(/\bPNG\b/), svg = at(/\bSVG\b/);
+  if (png < 0) p.push('File: no Export PNG (have ' + (ex.join(' | ') || 'no exports') + ')');
+  if (svg < 0) p.push('File: no Export SVG (have ' + (ex.join(' | ') || 'no exports') + ')');
+  if (png >= 0 && svg >= 0 && png > svg) p.push('File: Export PNG after Export SVG (want draw.io, PNG, SVG)');
+  if (dio >= 0 && png >= 0 && dio > png) p.push('File: Export draw.io after Export PNG (want draw.io, PNG, SVG)');
+  return p;
+}
 export function menuProblems(m, { embedded, name }) {
   const p = [], names = Object.keys(m), want = (k, got, w) => { if (got.join(' | ') !== w.join(' | ')) p.push(k + ': ' + got.join(' | ') + '  (want ' + w.join(' | ') + ')'); };
   if (names.length !== 5 || names.slice(0, 3).join() !== 'File,Edit,View' || names[4] !== 'Help') p.push('menu bar: ' + names.join(', ') + ' (want File, Edit, View, its own, Help)');
-  if (embedded) { want('File', m.File.map(item), ['Done [put it into the document]', 'Cancel']); return p; }
+  p.push(...exportProblems(m.File));
+  if (embedded) { want('File starts', m.File.slice(0, 3).map(item), ['Done [put it into the document]', 'Cancel', '-']); return p; }
   want('File', keep(m.File, ['New', 'Open…', 'Save', 'Save as…', 'Export'], t => /^Export /.test(t) ? 'Export' : t), ['New', 'Open… [Ctrl+O]', '-', 'Save [Ctrl+S]', 'Save as… [Ctrl+Shift+S]', '-', 'Export']);
   want('Edit', keep(m.Edit, ['Undo', 'Redo', 'Cut', 'Copy', 'Paste', 'Delete', 'Select all', 'Copy style', 'Paste style']),
     ['Undo [Ctrl+Z]', 'Redo [Ctrl+Y]', '-', 'Cut [Ctrl+X]', 'Copy [Ctrl+C]', 'Paste [Ctrl+V]', 'Delete [Del]', '-', 'Select all [Ctrl+A]', '-', 'Copy style [Alt+Shift+C]', 'Paste style [Alt+Shift+V]']);
@@ -311,6 +322,7 @@ export function menuProblems(m, { embedded, name }) {
 //   themeOf(message): the item theme in a save or rendered message
 //   bad: data the studio cannot read
 //   toolbar, menus(): optional; the toolbar's selector and the menus as menuProblems reads them, checked inside Document Studio
+//   exportPng(): optional; in the frame, export a PNG as a person does (Export, PNG), checked inside Document Studio
 export async function studioContract({ browser, root, spec, prefix, a }) {
   const st = studio(spec, prefix), host = path.join(root, 'test', 'out', 'contract-host.html');
   fs.mkdirSync(path.dirname(host), { recursive: true });
@@ -368,6 +380,19 @@ window.send = m => f.contentWindow.postMessage(m, '*');</script>`);
   same('rule 10: an item the host gave keeps its own theme', await f.evaluate(a.contentTheme), 'nord');
   same('rule 9: an unknown appTheme gives the default app theme', await f.evaluate(a.appTheme), spec.defaultAppTheme);
   check('rule 5: opening it again does not say dirty: true', !(await got()).slice(n).some(m => m.type === T('dirty') && m.dirty));
+  if (a.exportPng) {   // Exports: the same inside Document Studio as on its own; a PNG is written (as a download, the save picker put aside)
+    await f.evaluate(() => {
+      const keep = { pick: window.showSaveFilePicker, url: URL.createObjectURL, click: HTMLAnchorElement.prototype.click };
+      window.__exp = { keep, blobs: new Map(), files: [] }; window.showSaveFilePicker = undefined;
+      URL.createObjectURL = o => { const u = keep.url.call(URL, o); if (o instanceof Blob) window.__exp.blobs.set(u, o); return u; };
+      HTMLAnchorElement.prototype.click = function () { if (this.download) { window.__exp.files.push({ name: this.download, blob: window.__exp.blobs.get(this.href) }); return; } return keep.click.call(this); };
+    });
+    await f.evaluate(a.exportPng);
+    const png = await waitFor(() => f.evaluate(async () => { const x = window.__exp.files.find(d => /\.png$/i.test(d.name)); return x && x.blob ? { name: x.name, sig: [...new Uint8Array(await x.blob.slice(0, 4).arrayBuffer())].join(), size: x.blob.size } : null; }), 8000);
+    await f.evaluate(() => { const k = window.__exp.keep; window.showSaveFilePicker = k.pick; URL.createObjectURL = k.url; HTMLAnchorElement.prototype.click = k.click; });
+    check('Exports: inside Document Studio, Export PNG writes a PNG picture', !!png && png.sig === '137,80,78,71' && png.size > 1000, png);
+    check('Exports: exporting is not a change (Done then sends cancel)', !(await got()).slice(n).some(m => m.type === T('dirty') && m.dirty));
+  }
   n = (await got()).length; await f.evaluate(a.done);
   const d1 = await next([T('save'), T('cancel')], n);
   same('rule 6: Done with nothing changed sends cancel', d1 && d1.type, T('cancel'));

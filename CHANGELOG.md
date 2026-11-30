@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The three studios (vendor/) keep Export when opened from a document, so a figure can be saved as PNG (or SVG, draw.io) from inside Document Studio; Diagram Studio also takes a typed W and H for several selected shapes. Contract: a new Exports rule, the same exports on its own and inside Document Studio, PNG and SVG in every studio, draw.io before PNG before SVG; menuProblems checks it in both modes and studioContract exports a real PNG inside a host frame (a.exportPng).
 - Data Model Studio (vendor/): View, Snap to grid, and the + on a table's edge adds a related entity when dragged into open space. Contract: every studio now has Snap to grid.
 - Mind Map Studio (vendor/): topics can be placed freely (a topic dragged far into open space used to vanish and jump back), the + beside a topic drags out a new subtopic to where it is let go, and View, Snap to grid. t61 checks them inside the document.
 - Contract: View, Snap to grid, in the studios that place things freely (Diagram Studio, Mind Map Studio), sits after App theme and before the panels; menuProblems checks it and t65 checks that check.

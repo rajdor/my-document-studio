@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tz6gPCaTFOaMbTi+Rg5TT00+dcG2IvTmpPXLDsWLXPg='; style-src 'unsafe-inline'; img-src blob: data:; font-src data:; connect-src https://api.anthropic.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DffHad2T8vGlkiyTWu/fDJVlnnm0kZskpzk4ApM3AEo='; style-src 'unsafe-inline'; img-src blob: data:; font-src data:; connect-src https://api.anthropic.com; base-uri 'none'; form-action 'none'">
 <title>Data Model Studio</title>
 <style>
 :root,[data-cskin]{
@@ -198,7 +198,7 @@ body.shot main{grid-template-columns:1fr!important}
 body.shot #bShot{background:var(--accent-soft);color:var(--accent)}
 body.shot .insp,body.shot .chat,body.shot .pulltab,body.shot .hintbar,body.shot .mtabs,body.shot #legend,body.shot #helpPop{display:none!important}
 body.shot #svg{top:0;height:100%}
-html.embedded #bNew,html.embedded #bOpen,html.embedded #bSave,html.embedded .qdiv,html.embedded .xdiv,html.embedded #bExport,html.embedded #saveSt,html.embedded #mClaude,html.embedded #keybox,html.embedded #drop{display:none!important}
+html.embedded #bNew,html.embedded #bOpen,html.embedded #bSave,html.embedded .qdiv,html.embedded #saveSt,html.embedded #mClaude,html.embedded #keybox,html.embedded #drop{display:none!important}
 .tbtn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .tbtn{display:inline-flex;align-items:center;gap:6px;height:30px;border:var(--ctl-border,1px solid var(--line));background:var(--card);border-radius:var(--r-btn,8px);box-shadow:var(--raise,none);padding:5px 10px;font-size:13px;white-space:nowrap}
 .tbtn:hover{border-color:var(--line-2);background:var(--panel-2)}
@@ -6986,9 +6986,10 @@ $('#bRevisit').onclick = () => {
 /* menu bar */
 function menuItems(name) {
   const E = EMBED.on, sel = selectedNodes().length, lm = view.labelMode, dv = detailView();
+  // the same on its own and inside Document Studio (contract, Exports): the document owns the model's file, not its pictures
+  const exports = [{ label: 'Export draw.io file', fn: saveDrawio }, { label: 'Export PNG', fn: exportPNG }, { label: 'Export SVG', fn: exportSVG }, { label: 'Copy as draw.io (clipboard)', fn: copyDrawio }];
   const M_ = {
-    file: E ? [{ label: 'Done', sub: 'put it into the document', fn: embedDone }, { label: 'Cancel', fn: embedCancel }] : [{ label: 'New', fn: newModel }, { label: 'Open…', sub: 'Ctrl+O', fn: openFile }, '-', { label: 'Save', sub: 'Ctrl+S', fn: () => saveFile(false) }, { label: 'Save as…', sub: 'Ctrl+Shift+S', fn: () => saveFile(true) }, '-',
-      { label: 'Export draw.io file', fn: saveDrawio }, { label: 'Export PNG', fn: exportPNG }, { label: 'Export SVG', fn: exportSVG }, { label: 'Copy as draw.io (clipboard)', fn: copyDrawio }],
+    file: E ? [{ label: 'Done', sub: 'put it into the document', fn: embedDone }, { label: 'Cancel', fn: embedCancel }, '-', ...exports] : [{ label: 'New', fn: newModel }, { label: 'Open…', sub: 'Ctrl+O', fn: openFile }, '-', { label: 'Save', sub: 'Ctrl+S', fn: () => saveFile(false) }, { label: 'Save as…', sub: 'Ctrl+Shift+S', fn: () => saveFile(true) }, '-', ...exports],
     edit: [{ label: 'Undo', sub: 'Ctrl+Z', fn: undo, dis: !undoStack.length }, { label: 'Redo', sub: 'Ctrl+Y', fn: redo, dis: !redoStack.length }, '-',
       { label: 'Cut', sub: 'Ctrl+X', fn: () => copySelected(true), dis: !sel }, { label: 'Copy', sub: 'Ctrl+C', fn: () => copySelected(false), dis: !sel }, { label: 'Paste', sub: 'Ctrl+V', fn: () => pasteClip(DMS_CLIP), dis: !DMS_CLIP },
       { label: 'Duplicate', sub: 'Ctrl+D', fn: duplicateSelected, dis: !sel }, { label: 'Delete', sub: 'Del', fn: deleteSelection, dis: !hasSelection() }, '-',
