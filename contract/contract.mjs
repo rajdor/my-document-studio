@@ -295,6 +295,8 @@ export function menuProblems(m, { embedded, name }) {
   const v = m.View.map(i => i === '-' ? '-' : i.t), si = v.indexOf('Screenshot mode');
   if (si < 0 || v[si + 1] !== 'App theme') p.push('View: Screenshot mode, then App theme (have ' + v.join(' | ') + ')');
   const tail = v.slice(v.lastIndexOf('-') + 1);
+  const gi = v.indexOf('Snap to grid');   // only in the studios that place things freely
+  if (gi >= 0 && !(gi > v.indexOf('App theme') && gi < v.length - tail.length)) p.push('View: Snap to grid after App theme and before the panels (have ' + v.join(' | ') + ')');
   if (!tail.length || tail.some(t => !/ panel$/.test(t))) p.push('View ends with the panels, each "... panel" (have ' + tail.join(', ') + ')');
   const h = m.Help.map(item);
   if (h[h.length - 1] !== 'About ' + name || h[h.length - 2] !== '-') p.push('Help ends with a separator and About ' + name + ' (have ' + h.join(' | ') + ')');

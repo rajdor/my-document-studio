@@ -1,6 +1,6 @@
 // The checks in contract/contract.mjs themselves: each one finds what it is there to find, so a passing contract test means
 // something. No browser: messages, pictures, policies, retired names and theme looks made up for the purpose.
-import { loadSpec, studio, messageProblems, svgProblems, cspProblems, retiredProblems, sameLooks, same } from '../contract/contract.mjs';
+import { loadSpec, studio, messageProblems, svgProblems, cspProblems, retiredProblems, sameLooks, menuProblems, same } from '../contract/contract.mjs';
 import { failures } from '../contract/contract.mjs';
 
 const s = loadSpec(), d = studio(s, 'diagram'), m = studio(s, 'mindmap');
@@ -18,4 +18,9 @@ same('the one network host listed is allowed for its app only', [cspProblems(s, 
 same('a retired name is reported', retiredProblems(s, [{ name: 'f', text: 'a\n:root[data-ui-theme="x"]{}' }]), ['f:2 uses data-ui-theme (now data-app-theme)']);
 same('unless it is where old work is moved across', retiredProblems(s, [{ name: 'f', text: '// kept under data-ui-theme before the rename\nconst A = 1;\nif (x) y("data-ui-theme");' }]), []);
 same('two themes that look the same are reported; Follow system may match a Studio theme', sameLooks({ system: 'a', 'studio-light': 'a', 'studio-dark': 'b', classic: 'b' }), ['studio-dark looks the same as classic']);
+// View, Snap to grid (studios that place things freely): after App theme, before the panels
+const V = l => l.map(t => (t === '-' ? '-' : { t, sc: '' })), view = l => menuProblems({ File: [], Edit: [], View: V(l), Map: [], Help: [] }, { name: 'X' }).filter(x => /^View: Snap to grid/.test(x));
+same('Snap to grid between App theme and the panels is allowed', view(['Screenshot mode', 'App theme', '-', 'Snap to grid', '-', 'Outline panel']), []);
+same('Snap to grid before App theme is reported', view(['Snap to grid', 'Screenshot mode', 'App theme', '-', 'Outline panel']).length, 1);
+same('Snap to grid among the panels is reported', view(['Screenshot mode', 'App theme', '-', 'Outline panel', 'Snap to grid']).length, 1);
 process.exit(failures() ? 1 : 0);

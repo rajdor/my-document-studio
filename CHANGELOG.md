@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Mind Map Studio (vendor/): topics can be placed freely (a topic dragged far into open space used to vanish and jump back), the + beside a topic drags out a new subtopic to where it is let go, and View, Snap to grid. t61 checks them inside the document.
+- Contract: View, Snap to grid, in the studios that place things freely (Diagram Studio, Mind Map Studio), sits after App theme and before the panels; menuProblems checks it and t65 checks that check.
 - New, Open, Save, Save as, Undo, Redo, Help, the App theme palette and the three cell alignments use Diagram Studio's line icons (src/icons/), the same drawings as the studios. Contract: no Phosphor icon may be left in a studio's interface (phosphorInUi), and Document Studio's icons for the studios' commands must match theirs (iconsDiffer).
 - Contract: the studios' toolbars must look like Diagram Studio's (flat, 30 px buttons, its line icons); the shared tools' icons are the masters in contract.mjs (TOOL_ICONS) and every studio's must match them.
 - The three studios carried in vendor/ share one toolbar and menu pattern: the same interface font, the zoom, style, Screenshot (camera icon only), Export, Cancel and Done group at the right, and the same File, Edit, View and Help menus. See the studios' changelogs.

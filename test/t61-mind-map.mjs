@@ -49,6 +49,23 @@ await f.evaluate(() => { snapshot(); map.root.children.push({ id: 't84', text: '
 await f.evaluate(() => embedDone()); await closed();
 check('the edited mind map is replaced in place', await pg.evaluate(() => { const g = document.querySelectorAll('#doc .dg.mind'); return g.length === 1 && g[0].textContent.includes('Budget') && JSON.parse(g[0].getAttribute('data-mindmap')).root.children.length === 3; }));
 
+// 2b. inside the document, a topic dragged into open space keeps its place (it used to vanish and jump back), the + and
+// View, Snap to grid are there, and Done keeps the placement in the map
+await pg.evaluate(() => document.querySelector('#doc .dg.mind').dispatchEvent(new MouseEvent('dblclick', { bubbles: true })));
+f = await waitEmbed('Budget');
+same('embedded: View has Snap to grid, on; topics have the + handle', await f.evaluate(() => [!!MENUS.view().find(i => i.label === 'Snap to grid' && i.check), document.querySelectorAll('#svg g.node .add').length > 0]), [true, true]);
+await f.evaluate(() => { sel = []; fitView(); refresh(); }); await sleep(150);
+const at = await pg.evaluate(() => { const r = document.querySelector('#mind-overlay iframe').getBoundingClientRect(); return [r.x, r.y]; });
+const bud = await f.evaluate(() => { const g = [...document.querySelectorAll('g.node')].find(x => byId.get(x.getAttribute('data-id')).text === 'Budget'); const r = g.querySelector('.shape').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
+const from = [at[0] + bud[0], at[1] + bud[1]];
+await pg.mouse.move(from[0], from[1]); await pg.mouse.down();
+for (let i = 1; i <= 12; i++) { await pg.mouse.move(from[0] + 20 * i, from[1] - 15 * i); await sleep(15); }
+await pg.mouse.up(); await sleep(250);
+const moved = await f.evaluate(() => { const n = map.root.children.find(c => c.text === 'Budget'); return { off: n.off || null, parent: parentOf.get(n.id).text, x: n._.x, y: n._.y }; });
+check('embedded: a topic dragged far into open space stays there, on the grid, under its parent', !!moved.off && moved.parent === 'Launch' && moved.x % 10 === 0 && moved.y % 10 === 0, moved);
+await f.evaluate(() => embedDone()); await closed();
+same('Done keeps the placement in the document\'s map', await pg.evaluate(() => JSON.parse(document.querySelector('#doc .dg.mind').getAttribute('data-mindmap')).root.children.find(c => c.text === 'Budget').off), moved.off);
+
 // 3. Cancel, and Done with nothing changed, leave the document as it is
 const before = await pg.evaluate(() => DocumentStudio.build());
 await pg.evaluate(() => document.querySelector('#doc .dg.mind').dispatchEvent(new MouseEvent('dblclick', { bubbles: true })));

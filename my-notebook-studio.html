@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8CndHyQe95Bc7MOtNMkO0WxVEiTNPPMB3Y7rA9D5CpM=' 'sha256-L1AIEuQh4oTBdsZXF/+DpfXG1JqWqYsrYOwA+uMOAJ8=' 'sha256-M6SWFqrQoifkqEPzYVvh9EYzKZBy3GChxVramkRkJyw=' 'sha256-Q6xwmXwYScZvt3K/5YcpDokYjCO+8Wpa0nCZJxH3hp0=' 'sha256-OaCFh0491fwnMKGjhGiigd2RN5ra5fIiqwbYBxkLY6M=' 'sha256-Xb06wJlCoyULBRwa0fQaLHG48GMbSayOtyDbobYKNpM=' 'sha256-2jSTd10twBqWKqkSObR4Fo4ixXUm/ExGFStnmDlTd10=' 'sha256-P9d2vuMaNYauaQKrBcTO20g1KDro3ws/U8AOsN3gydw='; style-src 'unsafe-inline' data:; img-src data: blob:; font-src data:; connect-src data: blob:; frame-src 'self' blob: data:; child-src 'self' blob: data:; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8CndHyQe95Bc7MOtNMkO0WxVEiTNPPMB3Y7rA9D5CpM=' 'sha256-L1AIEuQh4oTBdsZXF/+DpfXG1JqWqYsrYOwA+uMOAJ8=' 'sha256-M6SWFqrQoifkqEPzYVvh9EYzKZBy3GChxVramkRkJyw=' 'sha256-Q6xwmXwYScZvt3K/5YcpDokYjCO+8Wpa0nCZJxH3hp0=' 'sha256-OaCFh0491fwnMKGjhGiigd2RN5ra5fIiqwbYBxkLY6M=' 'sha256-Xb06wJlCoyULBRwa0fQaLHG48GMbSayOtyDbobYKNpM=' 'sha256-e5CVI2FnVCxhGVvba1lnWTZA6VBcn9fFnyGGnG1F5bI=' 'sha256-P9d2vuMaNYauaQKrBcTO20g1KDro3ws/U8AOsN3gydw='; style-src 'unsafe-inline' data:; img-src data: blob:; font-src data:; connect-src data: blob:; frame-src 'self' blob: data:; child-src 'self' blob: data:; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notebook Studio</title>
 <style id="doc-css">body { margin: 0; }
@@ -14773,7 +14773,7 @@ window.addEventListener('resize', debounce(() => { if (view.mode3d) kick(); else
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Xb06wJlCoyULBRwa0fQaLHG48GMbSayOtyDbobYKNpM=' 'sha256-2jSTd10twBqWKqkSObR4Fo4ixXUm/ExGFStnmDlTd10='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Xb06wJlCoyULBRwa0fQaLHG48GMbSayOtyDbobYKNpM=' 'sha256-e5CVI2FnVCxhGVvba1lnWTZA6VBcn9fFnyGGnG1F5bI='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src data: blob:; base-uri 'none'; form-action 'none'">
 <title>Mind Map Studio</title>
 <style>
 :root{
@@ -14992,6 +14992,9 @@ g.node .ring{display:none}
 g.node.sel .ring{display:inline}
 g.node .tg{opacity:0;transition:opacity .12s;cursor:pointer}
 g.node:hover .tg,g.node.sel .tg,g.node .tg.col{opacity:1}
+g.node .add{opacity:0;pointer-events:none;transition:opacity .12s;cursor:crosshair}
+g.node:hover .add,g.node.sel .add{opacity:1;pointer-events:all}
+body.shot g.node .add{display:none}
 g.node .ind{cursor:pointer}
 g.rel{cursor:pointer}
 g.rel.sel .rl{stroke-width:2.8}
@@ -15145,6 +15148,8 @@ body.shot #bShot{background:var(--accent-soft);color:var(--accent)}
       <h5>Map defaults</h5>
       <div class="row"><label>Font</label><select id="mapfont"></select></div>
       <div class="row"><label>Background</label><button class="sw" data-col="bg"></button></div>
+      <h5>Grid</h5>
+      <div class="row"><input id="snapgrid" type="checkbox" style="margin:0;width:auto"><span style="flex:none;font-size:12px">Snap to grid</span></div>
     </div></section>
   </aside>
 </main>
@@ -15164,7 +15169,10 @@ body.shot #bShot{background:var(--accent-soft);color:var(--accent)}
     <tr><td><kbd>Del</kbd></td><td>Delete the selected topics or relationship</td></tr>
     <tr><td>Arrow keys</td><td>Move the selection</td></tr>
     <tr><td><kbd>Alt</kbd> + arrows</td><td>Reorder among sibling topics</td></tr>
-    <tr><td>Drag a topic, on the map or in the outline</td><td>Move it to a new parent or position</td></tr>
+    <tr><td>Drag a topic onto or beside another, or in the outline</td><td>Move it to a new parent or position</td></tr>
+    <tr><td>Drag a topic into open space</td><td>Place it there, on the grid while View, Snap to grid is on. Map, Reset position puts it back.</td></tr>
+    <tr><td>Drag the + beside a topic</td><td>Add a subtopic where you let go (a click adds one, as <kbd>Tab</kbd> does)</td></tr>
+    <tr><td><kbd>Alt</kbd> while dragging</td><td>Place without snapping to the grid</td></tr>
     <tr><td><kbd>Shift</kbd> or <kbd>Ctrl/Cmd</kbd> click</td><td>Select several topics</td></tr>
     <tr><td><kbd>Ctrl/Cmd</kbd> <kbd>/</kbd></td><td>Collapse or expand</td></tr>
     <tr><td><kbd>Ctrl/Cmd</kbd> <kbd>L</kbd></td><td>Start a relationship, then click the other topic</td></tr>
@@ -15483,7 +15491,21 @@ function layout() {
       for (const c of list) { placeH(c, cx, cy, dir); cy += c._.sh + g; }
     }
   }
+  // a topic placed by hand keeps its offset from where the layout puts it, and its subtopics go with it (the central topic stays put)
+  const shift = (n, dx, dy) => { n._.x += dx; n._.y += dy; kids(n).forEach(c => shift(c, dx, dy)); };
+  const free = n => { if (n.off && !isRoot(n)) shift(n, n.off.x, n.off.y); kids(n).forEach(free); };
+  free(root);
 }
+/* free placement: Snap to grid (View menu, saved in the map as in Diagram Studio; on unless the map says snap: false) */
+const GRID = 10, NEAR = 40;   // the grid; a drop this close to a topic re-parents or reorders, further away it places the topic freely
+const snapOn = () => map.snap !== false;
+const onGrid = v => Math.round(v / GRID) * GRID, r2 = v => Math.round(v * 100) / 100;
+function setOff(n, dx, dy) {
+  const o = n.off || { x: 0, y: 0 }, x = r2(o.x + dx), y = r2(o.y + dy);
+  if (x || y) n.off = { x, y }; else delete n.off;
+}
+/* where a topic's top left lands when it is let go at (x, y): on the grid unless snapping is off or Alt is held */
+const landAt = (x, y, alt) => (snapOn() && !alt ? [onGrid(x), onGrid(y)] : [x, y]);
 /* balance main topics across both sides (used by imports and structure switches) */
 function autoSides(force) {
   const ks = map.root.children;
@@ -15647,6 +15669,14 @@ function renderInto(g, opts) {
       S('rect', { x: 0, y: L.bh + 4, width: L.lblW, height: 15, rx: 4, fill: L.bc, 'fill-opacity': dark ? 0.35 : 0.16 }, gn);
       const tl = S('text', { x: 6, y: L.bh + 15, 'font-size': 10.5, fill: t.sub }, gn);
       tl.style.fontFamily = FONTS.System; tl.textContent = n.label;
+    }
+    /* drag-out handle: drag it to where the new subtopic should go (a click adds one, as Tab does); not in pictures; drawn under the toggle */
+    if (!opts.clean) for (const [hx, hy] of addHandles(n, L)) {
+      const ga = S('g', { class: 'add', transform: `translate(${hx},${hy})` }, gn);
+      S('rect', { x: hx > L.w ? L.w - hx : -8, y: hy > L.bh ? L.bh - hy : -8, width: hx > L.w || hx < 0 ? Math.abs(hx - (hx > L.w ? L.w : 0)) + 8 : 16,
+                  height: hy > L.bh ? hy - L.bh + 8 : 16, fill: 'transparent' }, ga);   // bridges the gap, so the pointer can reach it
+      S('circle', { r: 7, fill: ACCENT }, ga);
+      S('path', { d: 'M-3.5 0H3.5M0 -3.5V3.5', stroke: '#fff', 'stroke-width': 1.6, 'stroke-linecap': 'round' }, ga);
     }
     /* collapse toggle */
     if (n.children.length && L.dir !== 0 && !(opts.clean && !n.collapsed)) {
@@ -16273,10 +16303,12 @@ function parseJSON(text) {
     if (was != null && !ids.has(String(was))) ids.set(String(was), n.id);
     if (n.icons !== undefined) { n.icons = Array.isArray(n.icons) ? n.icons.filter(i => typeof i === 'string' && glyph(i)) : []; if (!n.icons.length) delete n.icons; }
     for (const k of ['label', 'link']) if (n[k] !== undefined && typeof n[k] !== 'string') delete n[k];
+    if (n.off !== undefined) { const o = n.off, ok = v => typeof v === 'number' && Number.isFinite(v) && Math.abs(v) < 1e6; if (o && ok(o.x) && ok(o.y)) n.off = { x: o.x, y: o.y }; else delete n.off; }
     seen.add(n.id); const k = /^t(\d+)$/.exec(n.id); if (k) max = Math.max(max, +k[1]);
     n.children.forEach(fix);
   };
-  fix(m.root);
+  fix(m.root); delete m.root.off;
+  if (m.snap !== undefined && m.snap !== false) delete m.snap;
   m.rels = (Array.isArray(m.rels) ? m.rels : []).filter(r => r && typeof r === 'object').map(r => Object.assign(r, { from: ids.get(String(r.from)), to: ids.get(String(r.to)) })).filter(r => r.from && r.to);
   const relIds = new Set();
   m.rels.forEach(r => { if (!plain(r.id) || relIds.has(r.id)) r.id = 'x' + Math.random().toString(36).slice(2, 9); relIds.add(r.id); if (r.label !== undefined && typeof r.label !== 'string') delete r.label; const k = /^r(\d+)$/.exec(r.id); if (k) max = Math.max(max, +k[1]); });
@@ -16496,7 +16528,15 @@ function commitEdit() {
 }
 function cancelEdit() { if (!editing) return; editing = null; $('#ed').style.display = 'none'; $('#canvas').focus({ preventScroll: true }); }
 
-/* ---------- pointer: select, pan, drag to re-parent ---------- */
+/* where a topic's drag-out handles sit: beyond the collapse toggle, on the side its subtopics grow (both sides of a balanced map's centre) */
+function addHandles(n, L) {
+  const tog = n.children.length && L.dir !== 0 ? 18 : 0, ay = L.rs.shape === 'underline' ? L.bh : L.bh / 2;
+  if (L.dir === 0) return [[-16, ay], [L.w + 16, ay]];
+  if (L.dir === 'd') return [[L.w / 2, L.bh + 14 + tog]];
+  if (L.dir === 't') return [[L.w + 16, L.bh / 2]];
+  return L.dir > 0 ? [[L.w + 14 + tog, ay]] : [[-14 - tog, ay]];
+}
+/* ---------- pointer: select, pan, drag to re-parent or to a free place, drag out a new subtopic ---------- */
 const toWorld = e => { const r = svg.getBoundingClientRect(); return [(e.clientX - r.left - view.x) / view.k, (e.clientY - r.top - view.y) / view.k]; };
 let ptr = null, lastDown = null;
 function dropTarget(px, py, dragged) {
@@ -16506,7 +16546,7 @@ function dropTarget(px, py, dragged) {
     const d = Math.hypot(Math.max(L.x - px, 0, px - (L.x + L.w)), Math.max(L.y - py, 0, py - (L.y + L.bh)));
     if (d < bd) { bd = d; best = n; }
   });
-  if (!best || bd > 170) return null;
+  if (!best || bd > NEAR) return null;
   const L = best._, cx = L.x + L.w / 2, cy = L.y + L.bh / 2, dir = L.dir;
   const firstAfter = (parent, side) => {      // the child the dragged topic should be inserted before
     for (const c of parent.children) {
@@ -16543,8 +16583,52 @@ function drawDrop(t, px, py, n) {
   S('path', { d: `M${P.x + P.w / 2} ${P.y + P.bh / 2}L${px} ${py}`, stroke: ACCENT, 'stroke-width': 1.5, 'stroke-opacity': 0.5, fill: 'none' }, ov);
   S('rect', { x: px - L.w / 2, y: py - L.bh / 2, width: L.w, height: L.bh, rx: 7, fill: ACCENT, 'fill-opacity': 0.18, stroke: ACCENT, 'stroke-width': 1.2 }, ov);
 }
+/* a topic dragged into open space: its ghost where it will land, still tied to its parent */
+function drawFree(dragged, dx, dy) {
+  ov.textContent = '';
+  for (const n of dragged) {
+    const L = n._, P = parentOf.get(n.id)._, x = L.x + dx, y = L.y + dy;
+    S('path', { d: `M${P.x + P.w / 2} ${P.y + P.bh / 2}L${x + L.w / 2} ${y + L.bh / 2}`, stroke: ACCENT, 'stroke-width': 1.5, 'stroke-opacity': 0.5, 'stroke-dasharray': '5 4', fill: 'none' }, ov);
+    S('rect', { x, y, width: L.w, height: L.bh, rx: 7, fill: ACCENT, 'fill-opacity': 0.18, stroke: ACCENT, 'stroke-width': 1.2 }, ov);
+  }
+}
+/* the offset a free drop gives: the grabbed topic's top left follows the pointer, on the grid unless snapping is off or Alt is held */
+function freeDelta(p, px, py, alt) {
+  const L = p.node._, [x, y] = landAt(px - p.grab[0], py - p.grab[1], alt);
+  return { dx: x - L.x, dy: y - L.y };
+}
+function moveFree(dragged, d) {
+  if (!d.dx && !d.dy) return;
+  snapshot(); for (const n of dragged) setOff(n, d.dx, d.dy); changed();
+}
+/* a new subtopic of p, centred where the handle was let go (its top left on the grid unless snapping is off) */
+function addChildAt(p, px, py, alt) {
+  commitEdit(); snapshot();
+  const n = mkNode(isRoot(p) ? 'Main Topic' : 'Subtopic');
+  if (isRoot(p)) n.side = map.structure === 'map' ? (px < p._.x + p._.w / 2 ? 'L' : 'R') : pickSide();
+  delete p.collapsed; p.children.push(n); sel = [n.id]; selRel = null;
+  layout();
+  const L = n._, [x, y] = landAt(px - L.w / 2, py - L.bh / 2, alt);
+  setOff(n, x - L.x, y - L.y);
+  changed(); reveal(n);
+}
+function drawAdd(p, px, py) {
+  ov.textContent = '';
+  const P = p._, w = isRoot(p) ? 96 : 76, h = isRoot(p) ? 34 : 26;
+  S('path', { d: `M${P.x + P.w / 2} ${P.y + P.bh / 2}L${px} ${py}`, stroke: ACCENT, 'stroke-width': 1.5, 'stroke-opacity': 0.6, fill: 'none' }, ov);
+  S('rect', { x: px - w / 2, y: py - h / 2, width: w, height: h, rx: 7, fill: ACCENT, 'fill-opacity': 0.18, stroke: ACCENT, 'stroke-width': 1.2, 'stroke-dasharray': '4 3' }, ov);
+}
+/* Reset position: the selected topics and their subtopics go back where the layout puts them */
+function resetPositions() {
+  const ns = sel.length ? selNodes() : [map.root], hit = [];
+  ns.forEach(n => walk(n, m => { if (m.off) hit.push(m); }));
+  if (!hit.length) return toast('Nothing here was placed by hand.');
+  snapshot(); hit.forEach(m => delete m.off); changed();
+}
+const anyFree = () => { let f = false; walk(map.root, m => { if (m.off) f = true; }); return f; };
 function performDrop(t, dragged) {
   snapshot();
+  for (const n of dragged) delete n.off;   // dropped into the layout: it takes its place there
   for (const n of dragged) { const p = parentOf.get(n.id); p.children.splice(p.children.indexOf(n), 1); }
   let i = t.before ? t.parent.children.indexOf(t.before) : -1;
   if (i < 0) {
@@ -16564,6 +16648,7 @@ function onPointerDown(e) {
   svg.setPointerCapture(e.pointerId);
   if (gn) {
     const n = byId.get(gn.getAttribute('data-id'));
+    if (tgt.closest('.add') && !relMode) { sel = [n.id]; selRel = null; ptr = { mode: 'add', node: n, sx: e.clientX, sy: e.clientY, moved: false }; refresh(); return; }
     if (tgt.closest('.tg')) { sel = [n.id]; selRel = null; toggleCollapse(n); return; }
     if (relMode) {
       if (relMode !== n.id) { snapshot(); const id = 'r' + (map.seq++); map.rels.push({ id, from: relMode, to: n.id }); sel = []; selRel = id; endRel(); changed(); showTab('details'); }
@@ -16578,7 +16663,8 @@ function onPointerDown(e) {
     if (e.shiftKey || e.metaKey || e.ctrlKey) { sel = sel.includes(n.id) ? sel.filter(i => i !== n.id) : [...sel, n.id]; }
     else if (!sel.includes(n.id)) sel = [n.id];
     else if (sel.length > 1) ptr = { single: n.id };
-    ptr = Object.assign(ptr || {}, { mode: 'node', sx: e.clientX, sy: e.clientY, moved: false, node: n });
+    const [wx, wy] = toWorld(e);
+    ptr = Object.assign(ptr || {}, { mode: 'node', sx: e.clientX, sy: e.clientY, moved: false, node: n, grab: [wx - n._.x, wy - n._.y] });
     refresh();
     if (ind && ind.getAttribute('data-ind') === 'note') showTab('details');
   } else if (gr) {
@@ -16598,16 +16684,25 @@ function onPointerMove(e) {
     const dragged = topSel().filter(n => !isRoot(n)); if (!dragged.length) return;
     const [px, py] = toWorld(e);
     ptr.target = dropTarget(px, py, dragged); ptr.dragged = dragged;
-    drawDrop(ptr.target, px, py, ptr.node); svg.style.cursor = 'grabbing';
+    // near a topic it re-parents or reorders; in open space it goes where it is let go (it used to vanish and jump back)
+    if (ptr.target) { ptr.free = null; drawDrop(ptr.target, px, py, ptr.node); }
+    else { ptr.free = freeDelta(ptr, px, py, e.altKey); drawFree(dragged, ptr.free.dx, ptr.free.dy); }
+    svg.style.cursor = 'grabbing';
+  } else if (ptr.mode === 'add') {
+    const [px, py] = toWorld(e); ptr.at = [px, py, e.altKey];
+    drawAdd(ptr.node, px, py); svg.style.cursor = 'crosshair';
   }
 }
 function onPointerUp(e) {
   const p = ptr; ptr = null; svg.style.cursor = ''; if (ov) ov.textContent = '';
-  if (!p) return;
+  if (!p || e.type === 'pointercancel') return;   // a cancelled drag changes nothing
   if (p.mode === 'pan' && !p.moved) { if (sel.length || selRel) { sel = []; selRel = null; refresh(); } }
   else if (p.mode === 'node') {
     if (p.moved && p.target && p.dragged) performDrop(p.target, p.dragged);
+    else if (p.moved && p.free && p.dragged) moveFree(p.dragged, p.free);
     else if (!p.moved && p.single) { sel = [p.single]; refresh(); }
+  } else if (p.mode === 'add') {
+    if (p.moved && p.at) addChildAt(p.node, p.at[0], p.at[1], p.at[2]); else addChild();
   }
 }
 function zoomAt(f, cx, cy) {
@@ -16778,7 +16873,7 @@ function updatePanel() {
   if (rel) { setV('#rellabel', rel.label || ''); swatchStyle($('[data-col="rel"]'), rel.color || theme().accent); }
   $$('#structSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === map.structure));
   $$('#connSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === (map.connector || 'curve')));
-  setV('#mapfont', map.font || ''); setV('#linew', String(map.lineWidth || 1.6));
+  setV('#mapfont', map.font || ''); setV('#linew', String(map.lineWidth || 1.6)); $('#snapgrid').checked = snapOn();
   swatchStyle($('[data-col="bg"]'), theme().bg);
 }
 function setMapProp(key, val) { snapshot(); if (val === '' || val == null) delete map[key]; else map[key] = val; changed(); }
@@ -16834,6 +16929,7 @@ function buildPanel() {
   $('#connSeg').onclick = e => { const b = e.target.closest('button'); if (b) setMapProp('connector', b.dataset.v); };
   $('#mapfont').onchange = e => setMapProp('font', e.target.value);
   $('#linew').onchange = e => setMapProp('lineWidth', +e.target.value);
+  $('#snapgrid').onchange = () => ACTS.snap();
   $$('.isec>h4').forEach(h => { h.onclick = () => foldSec(h.parentNode, !h.parentNode.classList.contains('folded')); });
   const pf = panelPrefs(); $$('.isec').forEach(x => x.classList.toggle('folded', (pf.folded || []).includes(x.dataset.sec)));
   if (!$('.isec[data-sec="icons"]').classList.contains('folded')) renderIconGrid();
@@ -17007,7 +17103,8 @@ const ACTS = {
   zin: () => zoomAt(1.2), zout: () => zoomAt(1 / 1.2), zreset: () => zoomTo(1), fit: () => fitView(), help: () => $('#help').classList.add('open'),
   style: e => openMenu(e.currentTarget, styleItems()), export: e => openMenu(e.currentTarget, exportItems()), shot: () => setShot(!document.body.classList.contains('shot')),
   selectAll: () => { sel = []; walk(map.root, m => { if (isVisible(m)) sel.push(m.id); }); refresh(); },
-  copyStyle: () => copyStyle(), pasteStyle: () => pasteStyle()
+  copyStyle: () => copyStyle(), pasteStyle: () => pasteStyle(),
+  snap: () => { snapshot(); if (snapOn()) map.snap = false; else delete map.snap; changed(); }, resetPos: () => resetPositions()
 };
 function zoomTo(k) { zoomAt(k / view.k); }
 function setShot(on) { document.body.classList.toggle('shot', on); const b = $('#bShot'); if (b) b.setAttribute('aria-pressed', on ? 'true' : 'false'); requestAnimationFrame(() => fitView()); }
@@ -17158,10 +17255,11 @@ const MENUS = {
   view: () => [{ label: 'Zoom in', key: 'Ctrl++', fn: ACTS.zin }, { label: 'Zoom out', key: 'Ctrl+-', fn: ACTS.zout }, { label: 'Actual size', key: 'Ctrl+0', fn: ACTS.zreset }, { label: 'Fit to screen', key: 'Ctrl+Shift+H', fn: ACTS.fit }, '-',
     { label: 'Screenshot mode', check: document.body.classList.contains('shot'), fn: ACTS.shot },
     { label: 'App theme', items: SKINS.map(t => ({ label: t.label, sub: t.sub || (t.dark ? 'dark' : ''), check: currentSkin() === t.id, fn: () => applySkin(t.id) })) }, '-',
+    { label: 'Snap to grid', check: snapOn(), fn: ACTS.snap }, '-',
     { label: 'Outline panel', items: panelModeItems('ol') }, { label: 'Properties panel', items: panelModeItems('in') }],   // the order of the other studios' View menus
   map: () => [{ label: 'Subtopic', key: 'Tab', fn: ACTS.child }, { label: 'Topic after', key: 'Enter', fn: ACTS.sibling }, { label: 'Parent topic', key: 'Ctrl+Enter', fn: ACTS.parent }, '-',
     { label: 'Relationship', key: 'Ctrl+L', fn: ACTS.rel }, { label: 'Boundary', key: 'Ctrl+Shift+B', fn: ACTS.boundary }, '-',
-    { label: 'Collapse all', fn: ACTS.collapse }, { label: 'Expand all', fn: ACTS.expand }, '-',
+    { label: 'Collapse all', fn: ACTS.collapse }, { label: 'Expand all', fn: ACTS.expand }, { label: 'Reset position', dis: !anyFree(), fn: ACTS.resetPos }, '-',
     { label: 'Structure', items: Object.entries(STRUCTURES).map(([k, v]) => ({ label: v, check: map.structure === k, fn: () => { snapshot(); map.structure = k; if (k === 'map') autoSides(false); changed(); fitView(); } })) },
     { label: 'Map style', items: styleItems() }],
   help: () => [{ label: 'Keyboard shortcuts', fn: ACTS.help }, '-', { label: 'About ' + APP_NAME, fn: () => askDialog({ title: 'About ' + APP_NAME, text: APP_NAME + ' ' + APP_VERSION + '. An offline, single-file mind map editor. It opens its own JSON files and imports Excel, CSV, XMind and FreeMind maps. Nothing is sent anywhere.', buttons: [{ label: 'Close', value: 0, primary: true }] }) }]
@@ -17256,6 +17354,7 @@ function initOutline() {
     if (w === 'in') { t.children.push(d); t.collapsed = false; }
     else { const p = parentOf.get(t.id); p.children.splice(p.children.indexOf(t) + (w === 'after' ? 1 : 0), 0, d); }
     if (parentOf.get(d.id) !== map.root) delete d.side;
+    delete d.off;
     sel = [d.id]; changed();
   });
   list.addEventListener('dragend', () => { olDrag = null; clear(); });
