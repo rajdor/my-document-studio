@@ -185,7 +185,24 @@ export function sameLooks(looks) {
 /* ---------- the toolbar and menus: one pattern in every studio (EMBED-PROTOCOL.md, Toolbar and menus) ---------- */
 // The earlier checks compared each app only with itself; these compare every app with the one pattern, so the four cannot drift apart.
 export const UI_FONT = { first: 'Aptos', inter: ['flat-minimal', 'material', 'neumorphism'], never: ['Architects Daughter', 'Crimson Text', 'Lora', 'JetBrains Mono', 'DM Sans'] };
-export const CAMERA = 'M208,56H180.28L166.65,35.56A8,8,0,0,0,160,32H96a8,8,0,0,0-6.65,3.56L75.71,56H48A24,24,0,0,0,24,80V192a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V80A24,24,0,0,0,208,56Zm8,136a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V80a8,8,0,0,1,8-8H80a8,8,0,0,0,6.66-3.56L100.28,48h55.43l13.63,20.44A8,8,0,0,0,176,72h32a8,8,0,0,1,8,8ZM128,88a44,44,0,1,0,44,44A44.05,44.05,0,0,0,128,88Zm0,72a28,28,0,1,1,28-28A28,28,0,0,1,128,160Z';   // the Screenshot button's icon (Phosphor camera), the same drawing in every studio
+// The shared tools' icons: Diagram Studio's line icons (24 grid, stroke 1.7), the same drawings in every studio. Each studio
+// keeps its own copy (they are single files); these are the masters.
+export const TOOL_ICONS = {
+  "new": "<path d=\"M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z\"/><path d=\"M14 3v5h5\"/><path d=\"M12 11v6M9 14h6\"/>",
+  "open": "<path d=\"M3 7h6l2 2h10v10H3z\"/>",
+  "save": "<path d=\"M5 3h11l3 3v15H5z\"/><path d=\"M8 3v6h8V3M8 21v-7h8v7\"/>",
+  "undo": "<path d=\"M9 14L4 9l5-5\"/><path d=\"M4 9h10a6 6 0 0 1 0 12h-3\"/>",
+  "redo": "<path d=\"M15 14l5-5-5-5\"/><path d=\"M20 9H10a6 6 0 0 0 0 12h3\"/>",
+  "delete": "<path d=\"M4 7h16M10 11v6M14 11v6M5 7l1 13h12l1-13M9 7V4h6v3\"/>",
+  "zoom-out": "<circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"M21 21l-5-5M8 11h6\"/>",
+  "zoom-in": "<circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"M21 21l-5-5M8 11h6M11 8v6\"/>",
+  "fit": "<path d=\"M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5\"/>",
+  "style": "<path d=\"M12 3a9 9 0 1 0 0 18c1 0 1.6-.7 1.6-1.6 0-1.2-1-1.6-1-2.6 0-.9.7-1.6 1.6-1.6H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z\"/><circle cx=\"7.5\" cy=\"11\" r=\".9\"/><circle cx=\"10\" cy=\"7\" r=\".9\"/><circle cx=\"15\" cy=\"7.5\" r=\".9\"/>",
+  "screenshot": "<path d=\"M4 8h3.2l1.6-2.5h6.4L16.8 8H20v11H4z\"/><circle cx=\"12\" cy=\"13.5\" r=\"3.5\"/>",
+  "export": "<path d=\"M12 3v12M7 8l5-5 5 5M5 15v5h14v-5\"/>",
+  "done": "<path d=\"M5 12.5l4.5 4.5L19 7.5\"/>"
+ };
+export const ICON_STYLE = { viewBox: '0 0 24 24', stroke: '1.7', size: 18 };
 export const TOOLS = {
   solo: ['new', 'open', 'save', 'undo', 'redo', 'delete', 'zoom-out', 'zoom', 'zoom-in', 'fit', 'style', 'screenshot', 'export'],
   embed: ['undo', 'redo', 'delete', 'zoom-out', 'zoom', 'zoom-in', 'fit', 'style', 'screenshot', 'cancel', 'done']
@@ -194,13 +211,21 @@ const TOOL_KEYS = { open: '(Ctrl+O)', save: '(Ctrl+S)', undo: '(Ctrl+Z)', redo: 
 const TOOL_TIPS = { new: 'New ', open: 'Open', save: 'Save', undo: 'Undo', redo: 'Redo', delete: 'Delete', 'zoom-out': 'Zoom out', 'zoom-in': 'Zoom in', fit: 'Fit to screen', screenshot: 'Screenshot mode: only the ', export: 'Export: ', cancel: 'Close without changing the document', done: 'Put this ' };
 const TOOL_TEXT = { new: '', open: '', save: '', undo: '', redo: '', delete: '', 'zoom-out': '', 'zoom-in': '', screenshot: '', fit: 'Fit', export: 'Export', cancel: 'Cancel', done: 'Done' };
 // Runs in the page: the shared tools shown, in order, and what else sits in the right-hand group.
-export const toolbarOfPage = sel => {
+export const toolbarOfPage = (sel, icons) => {
   const bar = document.querySelector(sel), br = bar.getBoundingClientRect();
+  // an icon's drawing, written the way this browser writes it, so the masters and the page compare alike
+  const norm = html => { const g = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); g.innerHTML = html; return g.innerHTML.replace(/\s+/g, ' ').trim(); };
+  const want = {}; for (const k in icons || {}) want[k] = norm(icons[k]);
+  // flat, as Diagram Studio's: nothing between a tool and the toolbar draws a box (no pills)
+  const boxed = el => { const out = []; for (let e = el.parentElement; e && e !== bar; e = e.parentElement) { const c = getComputedStyle(e); if (parseFloat(c.borderTopWidth) > 0 || c.boxShadow !== 'none' || !/rgba\(0, 0, 0, 0\)|transparent/.test(c.backgroundColor)) out.push(e.className || e.tagName); } return out; };
   const shown = el => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
   const tools = [...bar.querySelectorAll('[data-tool]')].filter(shown).map(el => {
     const r = el.getBoundingClientRect(), svg = el.querySelector('svg:not(.chev)'), pth = svg && svg.querySelector('path');
     return { tool: el.dataset.tool, text: el.innerText.replace(/[\uE000-\uF8FF]/g, '').replace(/\s+/g, ' ').trim(), title: el.title || '', aria: el.getAttribute('aria-label') || '',
-      icon: pth ? pth.getAttribute('d') : '', chev: !!el.querySelector('svg.chev'), h: Math.round(r.height), left: Math.round(r.left), right: Math.round(r.right) };
+      icon: svg ? norm(svg.innerHTML) : '', iconOk: !svg || !want[el.dataset.tool] || norm(svg.innerHTML) === want[el.dataset.tool],
+      iconStyle: svg ? [svg.getAttribute('viewBox'), svg.getAttribute('stroke-width'), Math.round(svg.getBoundingClientRect().width)].join(' ') : '',
+      boxed: boxed(el), own: (() => { const c = getComputedStyle(el); return el.dataset.tool === 'cancel' || el.dataset.tool === 'done' || el.classList.contains('on') ? '' : (parseFloat(c.borderTopWidth) > 0 ? 'border ' : '') + (c.boxShadow !== 'none' ? 'shadow' : ''); })(),
+      chev: !!el.querySelector('svg.chev'), h: Math.round(r.height), left: Math.round(r.left), right: Math.round(r.right) };
   });
   const first = bar.querySelector('[data-tool="zoom-out"]'), extra = [];
   let before = 0;
@@ -236,9 +261,12 @@ export function toolbarProblems(tb, embedded) {
     if (TOOL_TIPS[t.tool] && !t.title.startsWith(TOOL_TIPS[t.tool])) p.push(t.tool + ' tooltip "' + t.title + '" does not start "' + TOOL_TIPS[t.tool] + '"');
     if (t.tool in TOOL_TEXT && t.text !== TOOL_TEXT[t.tool]) p.push(t.tool + ' shows "' + t.text + '" (want "' + TOOL_TEXT[t.tool] + '")');
     if (t.tool === 'style' && (!t.text || !t.chev)) p.push('style shows no style name and chevron');
-    if (t.tool === 'screenshot' && (t.icon !== CAMERA || t.aria !== 'Screenshot')) p.push('screenshot is not the camera icon with aria-label Screenshot');
-    if ((t.tool === 'cancel' || t.tool === 'done') && t.h !== 30) p.push(t.tool + ' is ' + t.h + ' px high (want 30)');
-    if (!['cancel', 'done', 'zoom'].includes(t.tool) && (t.h < 28 || t.h > 30)) p.push(t.tool + ' is ' + t.h + ' px high (want 28 to 30)');
+    if (t.tool === 'screenshot' && t.aria !== 'Screenshot') p.push('screenshot has no aria-label Screenshot');
+    if (TOOL_ICONS[t.tool] && !t.iconOk) p.push(t.tool + ' icon is not the shared drawing (contract TOOL_ICONS)');
+    if (t.iconStyle && t.iconStyle !== [ICON_STYLE.viewBox, ICON_STYLE.stroke, ICON_STYLE.size].join(' ')) p.push(t.tool + ' icon is ' + t.iconStyle + ' (want a 24 grid line icon, stroke 1.7, 18 px)');
+    if (t.boxed.length) p.push(t.tool + ' sits in a box (' + t.boxed.join(', ') + '): the toolbar is flat, as Diagram Studio\'s');
+    if (t.own) p.push(t.tool + ' has its own ' + t.own.trim() + ' (only Cancel is outlined)');
+    if (!['zoom'].includes(t.tool) && t.h !== 30) p.push(t.tool + ' is ' + t.h + ' px high (want 30)');
   }
   return p;
 }
@@ -307,7 +335,7 @@ window.send = m => f.contentWindow.postMessage(m, '*');</script>`);
   let n = await send({ type: T('init'), ...D(''), title: 'Contract', theme: 'nord', appTheme: 'midnight' }); await sleep(1500);
   same('init: embed mode is on', await f.evaluate(a.embedded), true);
   same('rule 9: the app shows the appTheme given', await f.evaluate(a.appTheme), 'midnight');
-  if (a.toolbar) same('toolbar inside Document Studio: the shared pattern (Toolbar and menus)', toolbarProblems(await f.evaluate(toolbarOfPage, a.toolbar), true), []);
+  if (a.toolbar) same('toolbar inside Document Studio: the shared pattern (Toolbar and menus)', toolbarProblems(await f.evaluate(toolbarOfPage, a.toolbar, TOOL_ICONS), true), []);
   if (a.menus) same('menus inside Document Studio: the shared pattern (Toolbar and menus)', menuProblems(await f.evaluate(a.menus), { embedded: true }), []);
   check('rule 9: and does not keep it', !(await f.evaluate(() => JSON.stringify(Object.assign({}, localStorage)))).includes('midnight'));
   same('rule 10: a new item starts in the theme given', await f.evaluate(a.contentTheme), 'nord');
@@ -411,7 +439,7 @@ export async function consistency(o) {
   same('app themes: the same ids, labels and order as the contract', await pg.evaluate(o.themes), spec.appThemes);
   // o.chrome: { bar, menubar } selectors, and for a studio name and menus() (run in the page: see menuProblems)
   if (o.chrome && o.chrome.menus) {
-    same('toolbar: the shared pattern (Toolbar and menus)', toolbarProblems(await pg.evaluate(toolbarOfPage, o.chrome.bar), false), []);
+    same('toolbar: the shared pattern (Toolbar and menus)', toolbarProblems(await pg.evaluate(toolbarOfPage, o.chrome.bar, TOOL_ICONS), false), []);
     same('menus: the shared pattern (Toolbar and menus)', menuProblems(await pg.evaluate(o.chrome.menus), { name: o.chrome.name }), []);
   }
   same('app themes: ' + spec.defaultAppTheme + ' when nothing was chosen', await pg.evaluate(o.currentTheme), spec.defaultAppTheme);

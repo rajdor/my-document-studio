@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Offline by design: nothing may be loaded from or sent to the network, even by a hostile diagram file. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-M6SWFqrQoifkqEPzYVvh9EYzKZBy3GChxVramkRkJyw=' 'sha256-KXRfe/SIj9KpGBa6xvhVKcajf5PlOjUhjcGuLVZeA6c='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-M6SWFqrQoifkqEPzYVvh9EYzKZBy3GChxVramkRkJyw=' 'sha256-Q6xwmXwYScZvt3K/5YcpDokYjCO+8Wpa0nCZJxH3hp0='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src data: blob:; base-uri 'none'; form-action 'none'">
 <title>Diagram Studio</title>
 <style>
 :root {
@@ -4304,6 +4304,7 @@ function toast(t, ms, action) {
 }
 
 /* ===== Commands, menus, toolbar, palette, format panel, pages, dialogs ===== */
+// The toolbar icons are also Data Model Studio's and Mind Map Studio's (the same drawings, checked by the contract).
 const ICONS = {
   newDoc: '<path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5"/><path d="M12 11v6M9 14h6"/>', tick: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   brush: '<path d="M14 4l6 6-7.5 7.5-6-6z"/><path d="M6.5 11.5L4 14c-1 1-1 3 0 4l2 2c1 1 3 1 4 0l2.5-2.5"/><path d="M16 6l2-2"/>',
@@ -4349,13 +4350,11 @@ const ICONS = {
   open: '<path d="M3 7h6l2 2h10v10H3z"/>',
   exportI: '<path d="M12 3v12M7 8l5-5 5 5M5 15v5h14v-5"/>',
   arrange: '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>',
+  camera: '<path d="M4 8h3.2l1.6-2.5h6.4L16.8 8H20v11H4z"/><circle cx="12" cy="13.5" r="3.5"/>',
+  palette: '<path d="M12 3a9 9 0 1 0 0 18c1 0 1.6-.7 1.6-1.6 0-1.2-1-1.6-1-2.6 0-.9.7-1.6 1.6-1.6H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r=".9"/><circle cx="10" cy="7" r=".9"/><circle cx="15" cy="7.5" r=".9"/>',
   help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17.5v.1"/>'
 };
 function icon(name) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + ICONS[name] + '</svg>'; }
-// The few toolbar icons shared with Data Model Studio and Mind Map Studio, the same Phosphor drawings in all three: the
-// style menu (palette) and Screenshot mode (camera).
-const SHARED_ICONS = { camera: "<path d=\"M208,56H180.28L166.65,35.56A8,8,0,0,0,160,32H96a8,8,0,0,0-6.65,3.56L75.71,56H48A24,24,0,0,0,24,80V192a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V80A24,24,0,0,0,208,56Zm8,136a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V80a8,8,0,0,1,8-8H80a8,8,0,0,0,6.66-3.56L100.28,48h55.43l13.63,20.44A8,8,0,0,0,176,72h32a8,8,0,0,1,8,8ZM128,88a44,44,0,1,0,44,44A44.05,44.05,0,0,0,128,88Zm0,72a28,28,0,1,1,28-28A28,28,0,0,1,128,160Z\"/>", palette: "<path d=\"M200.77,53.89A103.27,103.27,0,0,0,128,24h-1.07A104,104,0,0,0,24,128c0,43,26.58,79.06,69.36,94.17A32,32,0,0,0,136,192a16,16,0,0,1,16-16h46.21a31.81,31.81,0,0,0,31.2-24.88,104.43,104.43,0,0,0,2.59-24A103.28,103.28,0,0,0,200.77,53.89Zm13,93.71A15.89,15.89,0,0,1,198.21,160H152a32,32,0,0,0-32,32,16,16,0,0,1-21.31,15.07C62.49,194.3,40,164,40,128a88,88,0,0,1,87.09-88h.9a88.35,88.35,0,0,1,88,87.25A88.86,88.86,0,0,1,213.81,147.6ZM140,76a12,12,0,1,1-12-12A12,12,0,0,1,140,76ZM96,100A12,12,0,1,1,84,88,12,12,0,0,1,96,100Zm0,56a12,12,0,1,1-12-12A12,12,0,0,1,96,156Zm88-56a12,12,0,1,1-12-12A12,12,0,0,1,184,100Z\"/>" };
-function sharedIcon(name) { return '<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">' + SHARED_ICONS[name] + '</svg>'; }
 
 /* ---------- UI themes: the editor's own look (not the diagram). Remembered in this browser's preferences. ---------- */
 /* The app theme dresses the app (menus, panels, toolbar), never the diagram: the canvas stays the diagram's own. The same
@@ -4564,7 +4563,7 @@ function buildToolbar() {
   const zl = document.createElement('button'); zl.className = 'tb'; zl.id = 'zoomLabel'; zl.title = 'Actual size (Ctrl+0)'; zl.onclick = () => runCommand('zoom100'); zl.dataset.tool = 'zoom'; tb.appendChild(zl);
   B('zoomIn', 'Zoom in (Ctrl++)', 'zoomIn'); sep(); B('fit', 'Fit to screen (Ctrl+Shift+H)', 'fit', '<span>Fit</span>'); sep();
   const sk = B('st_outline', 'Diagram style: how this diagram and its picture look', 'styleMenu'); sk.id = 'styleBtn'; sk.setAttribute('aria-haspopup', 'menu'); sep();
-  const cb = B('fit', 'Screenshot mode: only the diagram, for a clean screenshot (click again to leave)', 'toggleClean'); cb.id = 'cleanBtn'; cb.innerHTML = sharedIcon('camera'); cb.setAttribute('aria-label', 'Screenshot'); cb.setAttribute('aria-pressed', 'false');
+  const cb = B('fit', 'Screenshot mode: only the diagram, for a clean screenshot (click again to leave)', 'toggleClean'); cb.id = 'cleanBtn'; cb.innerHTML = icon('camera'); cb.setAttribute('aria-label', 'Screenshot'); cb.setAttribute('aria-pressed', 'false');
   if (!S.embed) { sep(); const ex = B('exportI', 'Export: draw.io, PNG, SVG or PDF', 'exportMenu', '<span>Export</span>'); ex.id = 'exportBtn'; ex.setAttribute('aria-haspopup', 'menu'); }
   else {
     const cn = B('undo', 'Close without changing the document', 'embedCancel'); cn.id = 'embedCancel'; cn.innerHTML = '<span>Cancel</span>'; cn.classList.add('outlined', 'endbtn');
@@ -4575,7 +4574,7 @@ function buildToolbar() {
 }
 function updateToolbar() {
   const sk = $('#styleBtn');
-  if (sk) { const m = STYLE_MODES.find(x => x.id === S.doc.mode) || STYLE_MODES[0]; sk.innerHTML = sharedIcon('palette') + '<span class="stName">' + m.label + '</span>' + icon('chev').replace('<svg ', '<svg class="chev" '); }
+  if (sk) { const m = STYLE_MODES.find(x => x.id === S.doc.mode) || STYLE_MODES[0]; sk.innerHTML = icon('palette') + '<span class="stName">' + m.label + '</span>' + icon('chev').replace('<svg ', '<svg class="chev" '); }
   const cl = $('#cleanBtn'); if (cl) { cl.classList.toggle('on', !!S.clean); cl.setAttribute('aria-pressed', S.clean ? 'true' : 'false'); }
 }
 // Export: one menu, as in Data Model Studio

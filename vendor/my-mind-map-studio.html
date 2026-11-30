@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Xb06wJlCoyULBRwa0fQaLHG48GMbSayOtyDbobYKNpM=' 'sha256-sfwRKXaNbrqsQ3nJubsWpG0AAmIL9Zq1AV8XiEAU6rY='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Xb06wJlCoyULBRwa0fQaLHG48GMbSayOtyDbobYKNpM=' 'sha256-VVxDYJly19sL4qcFOqfyDPh/CEQB5bav/58CpSsYXSM='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src data: blob:; base-uri 'none'; form-action 'none'">
 <title>Mind Map Studio</title>
 <style>
 :root{
@@ -131,7 +131,6 @@ html.embedded .fname .mname{pointer-events:none}
 .pill .div{width:1px;align-self:stretch;background:var(--line);margin:5px 0}
 .pill .zoomv{font:12px var(--mono);color:var(--muted);min-width:44px;text-align:center}
 .pill .chev{opacity:.7}
-.pill svg.phi{width:16px;height:16px}   /* the camera on Screenshot: the same drawing as in the other studios */
 @container (max-width: 1180px){ .toolbar .lbltxt{display:none} }
 .toolbar #saveBtn{position:relative}
 .toolbar #saveBtn.has::after{content:'';position:absolute;right:3px;top:3px;width:7px;height:7px;border-radius:50%;background:#F2B705;box-shadow:0 0 0 1.5px var(--panel)}
@@ -274,6 +273,24 @@ kbd{font:11.5px ui-monospace,Menlo,Consolas,monospace;background:var(--panel-2);
 }
 /* A keyboard user always sees where the focus is: a ring in the theme's accent on buttons, menu items and fields (review #14). */
 button:focus-visible, [role=menuitem]:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* The toolbar as Diagram Studio's (all three studios alike, checked by the contract): flat, no pills; groups split by a thin
+   line; 30 px buttons with Diagram Studio's 18 px line icons; Cancel outlined and Done filled at the right end. */
+.toolbar{gap:2px;padding:0 8px;height:40px;min-height:40px}
+.toolbar .pill{border:0;background:none;box-shadow:none;border-radius:0;gap:2px}
+.toolbar>.pill::before{content:'';width:1px;height:22px;background:var(--line);margin:0 6px;flex:none;align-self:center}
+.toolbar>.pill:first-child::before,.toolbar>.spacer+.pill::before{display:none}
+.toolbar .pill .div{width:1px;height:22px;align-self:center;background:var(--line);margin:0 6px}
+.toolbar .pill button,.toolbar .pill.quick button{min-width:30px;height:30px;min-height:30px;padding:0 7px;gap:4px;justify-content:center;font-size:13px;color:var(--ink);border-radius:var(--r-btn,5px);background:none}
+.toolbar .pill button:hover{background:var(--panel-2);color:var(--ink)}
+.toolbar .pill button.on{background:var(--accent-soft);color:var(--accent)}
+.toolbar svg.tbi{width:18px;height:18px;flex:none}
+.toolbar svg.chev{width:12px;height:12px;margin-left:-2px;opacity:.7;flex:none}
+.toolbar .pill .zoomv{min-width:52px}
+.toolbar .tbtn{height:30px;padding:0 7px;gap:4px;border-radius:var(--r-btn,5px);box-shadow:none;background:none;border:1px solid var(--line);color:var(--ink);font-size:13px}
+.toolbar .tbtn:hover{background:var(--panel-2)}
+.toolbar .tbtn.primary,.toolbar .tbtn.primary:hover{background:var(--accent);color:var(--accent-ink);border-color:transparent;font-weight:600;padding:0 14px}
+.toolbar #bCancel{margin-left:8px}
+body.shot #bShot{background:var(--accent-soft);color:var(--accent)}
 </style>
 </head>
 <body>
@@ -284,13 +301,13 @@ button:focus-visible, [role=menuitem]:focus-visible, select:focus-visible, input
   <span class="fname"><span class="fnl" id="fnl">Filename:</span><input class="mname" id="title" type="text" spellcheck="false" aria-label="File name" title="File name: click to rename"><span class="fext" id="fext">.json</span></span>
 </header>
 <nav class="toolbar" id="bar" aria-label="Tools">
-  <div class="pill quick"><button class="notembed" data-act="new" data-tool="new" data-i="file-plus" title="New map (a new file)"></button><button class="notembed" data-act="open" data-tool="open" data-i="folder-open" title="Open a Mind Map Studio file (Ctrl+O). To bring in Excel, CSV, XMind or FreeMind, use File, Import."></button><button class="notembed" id="saveBtn" data-act="save" data-tool="save" data-i="floppy-disk" title="Save (Ctrl+S)"></button><span class="div notembed"></span><button id="undo" data-act="undo" data-tool="undo" data-i="arrow-u-up-left" title="Undo (Ctrl+Z)"></button><button id="redo" data-act="redo" data-tool="redo" data-i="arrow-u-up-right" title="Redo (Ctrl+Y)"></button><button data-act="del" data-tool="delete" data-i="trash" title="Delete (Del)"></button></div>
-  <div class="pill"><button data-act="child" data-i="tree-structure" title="Add a subtopic (Tab)"><span class="lbltxt">Subtopic</span></button><button data-act="sibling" data-i="rows" title="Add a topic after (Enter)"><span class="lbltxt">Topic</span></button><button data-act="rel" data-i="flow-arrow" title="Relationship between two topics (Ctrl+L)"><span class="lbltxt">Relationship</span></button><button data-act="boundary" data-i="selection" title="Boundary around a topic and its subtopics (Ctrl+Shift+B)"><span class="lbltxt">Boundary</span></button><span class="div"></span><button data-act="collapse" data-i="arrows-in-line-vertical" title="Collapse all"></button><button data-act="expand" data-i="arrows-out-line-vertical" title="Expand all"></button></div>
+  <div class="pill quick"><button class="notembed" data-act="new" data-tool="new" data-tb="new" title="New map (a new file)"></button><button class="notembed" data-act="open" data-tool="open" data-tb="open" title="Open a Mind Map Studio file (Ctrl+O). To bring in Excel, CSV, XMind or FreeMind, use File, Import."></button><button class="notembed" id="saveBtn" data-act="save" data-tool="save" data-tb="save" title="Save (Ctrl+S)"></button><span class="div notembed"></span><button id="undo" data-act="undo" data-tool="undo" data-tb="undo" title="Undo (Ctrl+Z)"></button><button id="redo" data-act="redo" data-tool="redo" data-tb="redo" title="Redo (Ctrl+Y)"></button><button data-act="del" data-tool="delete" data-tb="trash" title="Delete (Del)"></button></div>
+  <div class="pill"><button data-act="child" data-tb="subtopic" title="Add a subtopic (Tab)"><span class="lbltxt">Subtopic</span></button><button data-act="sibling" data-tb="rows" title="Add a topic after (Enter)"><span class="lbltxt">Topic</span></button><button data-act="rel" data-tb="relationship" title="Relationship between two topics (Ctrl+L)"><span class="lbltxt">Relationship</span></button><button data-act="boundary" data-tb="boundary" title="Boundary around a topic and its subtopics (Ctrl+Shift+B)"><span class="lbltxt">Boundary</span></button><span class="div"></span><button data-act="collapse" data-tb="collapse" title="Collapse all"></button><button data-act="expand" data-tb="expand" title="Expand all"></button></div>
   <div class="spacer"></div>
-  <div class="pill"><button data-act="zout" data-tool="zoom-out" data-i="magnifying-glass-minus" title="Zoom out (Ctrl+-)"></button><span class="zoomv" id="zoomv" data-tool="zoom">100%</span><button data-act="zin" data-tool="zoom-in" data-i="magnifying-glass-plus" title="Zoom in (Ctrl++)"></button><span class="div"></span><button data-act="fit" data-tool="fit" data-i="corners-out" title="Fit to screen (Ctrl+Shift+H)"><span class="lbltxt">Fit</span></button></div>
-  <div class="pill"><button id="bStyle" data-act="style" data-tool="style" data-i="palette" title="Map style: how this map and its picture look" aria-haspopup="menu"><span id="styleName">Blueprint</span><svg class="chev" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><span class="div"></span><button id="bShot" data-act="shot" data-tool="screenshot" title="Screenshot mode: only the map, for a clean screenshot (click again to leave)" aria-label="Screenshot" aria-pressed="false"><svg class="phi" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208,56H180.28L166.65,35.56A8,8,0,0,0,160,32H96a8,8,0,0,0-6.65,3.56L75.71,56H48A24,24,0,0,0,24,80V192a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V80A24,24,0,0,0,208,56Zm8,136a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V80a8,8,0,0,1,8-8H80a8,8,0,0,0,6.66-3.56L100.28,48h55.43l13.63,20.44A8,8,0,0,0,176,72h32a8,8,0,0,1,8,8ZM128,88a44,44,0,1,0,44,44A44.05,44.05,0,0,0,128,88Zm0,72a28,28,0,1,1,28-28A28,28,0,0,1,128,160Z"/></svg></button><span class="div notembed"></span><button class="notembed" data-act="export" data-tool="export" data-i="export" title="Export: Excel, CSV, FreeMind, PNG or SVG" aria-haspopup="menu"><span class="lbltxt">Export</span></button></div>
+  <div class="pill"><button data-act="zout" data-tool="zoom-out" data-tb="zoomOut" title="Zoom out (Ctrl+-)"></button><span class="zoomv" id="zoomv" data-tool="zoom">100%</span><button data-act="zin" data-tool="zoom-in" data-tb="zoomIn" title="Zoom in (Ctrl++)"></button><span class="div"></span><button data-act="fit" data-tool="fit" data-tb="fit" title="Fit to screen (Ctrl+Shift+H)"><span class="lbltxt">Fit</span></button></div>
+  <div class="pill"><button id="bStyle" data-act="style" data-tool="style" data-tb="palette" title="Map style: how this map and its picture look" aria-haspopup="menu"><span id="styleName">Blueprint</span><i data-tb="chev" class="chev"></i></button><span class="div"></span><button id="bShot" data-act="shot" data-tool="screenshot" data-tb="camera" title="Screenshot mode: only the map, for a clean screenshot (click again to leave)" aria-label="Screenshot" aria-pressed="false"></button><span class="div notembed"></span><button class="notembed" data-act="export" data-tool="export" data-tb="export" title="Export: Excel, CSV, FreeMind, PNG or SVG" aria-haspopup="menu"><span class="lbltxt">Export</span></button></div>
   <button class="tbtn embonly" id="bCancel" data-tool="cancel" title="Close without changing the document" hidden><span>Cancel</span></button>
-  <button class="tbtn primary embonly" id="bDone" data-tool="done" data-i="check" title="Put this mind map into the document" hidden><span>Done</span></button>
+  <button class="tbtn primary embonly" id="bDone" data-tool="done" data-tb="tick" title="Put this mind map into the document" hidden><span>Done</span></button>
 </nav>
 <main id="app">
   <aside class="outline" id="outline" aria-label="Outline">
@@ -416,6 +433,10 @@ function S(tag, attrs, parent) {
   return e;
 }
 const normNL = s => String(s == null ? '' : s).replace(/\r\n?/g, '\n');
+
+/* ---------- toolbar icons: Diagram Studio's (the same drawings in all three studios, checked by the contract): line icons on a 24 grid ---------- */
+const TBI = {"boundary": "<rect x=\"4\" y=\"5\" width=\"16\" height=\"14\" rx=\"3\" stroke-dasharray=\"3 2.5\"/>", "camera": "<path d=\"M4 8h3.2l1.6-2.5h6.4L16.8 8H20v11H4z\"/><circle cx=\"12\" cy=\"13.5\" r=\"3.5\"/>", "collapse": "<path d=\"M4 12h16M8 4l4 4 4-4M8 20l4-4 4 4\"/>", "expand": "<path d=\"M4 12h16M8 7l4-4 4 4M8 17l4 4 4-4\"/>", "export": "<path d=\"M12 3v12M7 8l5-5 5 5M5 15v5h14v-5\"/>", "fit": "<path d=\"M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5\"/>", "new": "<path d=\"M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z\"/><path d=\"M14 3v5h5\"/><path d=\"M12 11v6M9 14h6\"/>", "open": "<path d=\"M3 7h6l2 2h10v10H3z\"/>", "palette": "<path d=\"M12 3a9 9 0 1 0 0 18c1 0 1.6-.7 1.6-1.6 0-1.2-1-1.6-1-2.6 0-.9.7-1.6 1.6-1.6H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z\"/><circle cx=\"7.5\" cy=\"11\" r=\".9\"/><circle cx=\"10\" cy=\"7\" r=\".9\"/><circle cx=\"15\" cy=\"7.5\" r=\".9\"/>", "redo": "<path d=\"M15 14l5-5-5-5\"/><path d=\"M20 9H10a6 6 0 0 0 0 12h3\"/>", "relationship": "<path d=\"M4 19c0-7 5-12 13-12\"/><path d=\"M14 4l3 3-3 3\"/>", "rows": "<rect x=\"4\" y=\"5\" width=\"16\" height=\"6\" rx=\"1.5\"/><rect x=\"4\" y=\"13\" width=\"16\" height=\"6\" rx=\"1.5\"/>", "save": "<path d=\"M5 3h11l3 3v15H5z\"/><path d=\"M8 3v6h8V3M8 21v-7h8v7\"/>", "subtopic": "<rect x=\"3\" y=\"9.5\" width=\"6\" height=\"5\" rx=\"1\"/><rect x=\"15\" y=\"3\" width=\"6\" height=\"5\" rx=\"1\"/><rect x=\"15\" y=\"16\" width=\"6\" height=\"5\" rx=\"1\"/><path d=\"M9 12h3M12 5.5v13M12 5.5h3M12 18.5h3\"/>", "tick": "<path d=\"M5 12.5l4.5 4.5L19 7.5\"/>", "trash": "<path d=\"M4 7h16M10 11v6M14 11v6M5 7l1 13h12l1-13M9 7V4h6v3\"/>", "undo": "<path d=\"M9 14L4 9l5-5\"/><path d=\"M4 9h10a6 6 0 0 1 0 12h-3\"/>", "zoomIn": "<circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"M21 21l-5-5M8 11h6M11 8v6\"/>", "zoomOut": "<circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"M21 21l-5-5M8 11h6\"/>", "chev": "<path d=\"M7 10l5 5 5-5\"/>"};
+const tbi = (n, cls) => TBI[n] ? `<svg class="${cls || 'tbi'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TBI[n]}</svg>` : '';
 
 /* ---------- icons (Phosphor, embedded font) ---------- */
 function glyph(name) {
@@ -2160,6 +2181,8 @@ function init() {
   document.head.appendChild(st);
   svg = $('#svg'); vp = S('g', {}, svg); ov = S('g', { 'pointer-events': 'none' }, svg);
   $$('[data-i]').forEach(b => { b.insertAdjacentHTML('afterbegin', ic(b.dataset.i)); });
+  $$('i[data-tb]').forEach(el => { el.outerHTML = tbi(el.dataset.tb, el.className); });
+  $$('button[data-tb]').forEach(b => { b.insertAdjacentHTML('afterbegin', tbi(b.dataset.tb)); });
   buildPanel();
 
   $$('[data-act]').forEach(b => { b.addEventListener('click', e => { const f = ACTS[b.dataset.act]; if (f && !b.disabled) f(e); }); });

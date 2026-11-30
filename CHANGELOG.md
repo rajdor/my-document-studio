@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Contract: the studios' toolbars must look like Diagram Studio's (flat, 30 px buttons, its line icons); the shared tools' icons are the masters in contract.mjs (TOOL_ICONS) and every studio's must match them.
 - The three studios carried in vendor/ share one toolbar and menu pattern: the same interface font, the zoom, style, Screenshot (camera icon only), Export, Cancel and Done group at the right, and the same File, Edit, View and Help menus. See the studios' changelogs.
 - Contract: a new section, Toolbar and menus, in EMBED-PROTOCOL.md, with checks in contract.mjs (toolbarProblems, menuProblems, uiFontProblems). Each studio checks its toolbar, menus and interface font against it on its own and inside Document Studio; Document Studio checks its own interface font. The earlier checks compared each app only with itself, so drift between the apps went unnoticed.
 
