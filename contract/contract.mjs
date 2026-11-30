@@ -203,6 +203,17 @@ export const TOOL_ICONS = {
   "done": "<path d=\"M5 12.5l4.5 4.5L19 7.5\"/>"
  };
 export const ICON_STYLE = { viewBox: '0 0 24 24', stroke: '1.7', size: 18 };
+// More of Diagram Studio's drawings, for the same commands in Document Studio's toolbar.
+export const MORE_ICONS = {"help": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17.5v.1\"/>", "save-as": "<path d=\"M13 21H5V3h11l3 3v6\"/><path d=\"M8 3v6h8V3M8 21v-7h5\"/><path d=\"M18 15v6M15 18h6\"/>", "palette": "<path d=\"M12 3a9 9 0 1 0 0 18c1 0 1.6-.7 1.6-1.6 0-1.2-1-1.6-1-2.6 0-.9.7-1.6 1.6-1.6H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z\"/><circle cx=\"7.5\" cy=\"11\" r=\".9\"/><circle cx=\"10\" cy=\"7\" r=\".9\"/><circle cx=\"15\" cy=\"7.5\" r=\".9\"/>"};
+// Runs in the page: the app's own icons that are still Phosphor (its 256 grid, or its font), outside the areas that hold the
+// item's own icons (a mind map's topic icons, a diagram's shapes). Every icon of the studios' interfaces is Diagram Studio's style.
+export const phosphorInUi = except => [...new Set([...document.querySelectorAll('svg[viewBox="0 0 256 256"], i.ph')].filter(el => !except.some(x => el.closest(x)))
+  .map(el => { for (let e = el; e; e = e.parentElement) if (e.id) return '#' + e.id; return el.parentElement ? el.parentElement.className : '?'; }))];
+// Runs in the page: { selector: icon name } against the masters; the ones whose drawing differs.
+export const iconsDiffer = (map, masters) => {
+  const norm = html => { const g = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); g.innerHTML = html; return g.innerHTML.replace(/\s+/g, ' ').trim(); };
+  return Object.entries(map).filter(([sel, n]) => { const svg = document.querySelector(sel + ' svg'); return !svg || norm(svg.innerHTML) !== norm(masters[n]) || svg.getAttribute('viewBox') !== '0 0 24 24'; }).map(([sel]) => sel);
+};
 export const TOOLS = {
   solo: ['new', 'open', 'save', 'undo', 'redo', 'delete', 'zoom-out', 'zoom', 'zoom-in', 'fit', 'style', 'screenshot', 'export'],
   embed: ['undo', 'redo', 'delete', 'zoom-out', 'zoom', 'zoom-in', 'fit', 'style', 'screenshot', 'cancel', 'done']
@@ -441,6 +452,10 @@ export async function consistency(o) {
   if (o.chrome && o.chrome.menus) {
     same('toolbar: the shared pattern (Toolbar and menus)', toolbarProblems(await pg.evaluate(toolbarOfPage, o.chrome.bar, TOOL_ICONS), false), []);
     same('menus: the shared pattern (Toolbar and menus)', menuProblems(await pg.evaluate(o.chrome.menus), { name: o.chrome.name }), []);
+    same('no Phosphor icon left in the interface: Diagram Studio\'s line icons throughout (Toolbar and menus)', await pg.evaluate(phosphorInUi, o.chrome.content || []), []);
+  }
+  if (o.chrome && o.chrome.icons) {   // Document Studio: the commands the studios also have use the same drawings
+    same('the same icons as the studios for the same commands (Toolbar and menus)', await pg.evaluate(iconsDiffer, o.chrome.icons, Object.assign({}, TOOL_ICONS, MORE_ICONS)), []);
   }
   same('app themes: ' + spec.defaultAppTheme + ' when nothing was chosen', await pg.evaluate(o.currentTheme), spec.defaultAppTheme);
   const looks = {}, attr = [], fonts = [];
