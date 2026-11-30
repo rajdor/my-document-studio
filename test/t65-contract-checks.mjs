@@ -19,8 +19,9 @@ same('a retired name is reported', retiredProblems(s, [{ name: 'f', text: 'a\n:r
 same('unless it is where old work is moved across', retiredProblems(s, [{ name: 'f', text: '// kept under data-ui-theme before the rename\nconst A = 1;\nif (x) y("data-ui-theme");' }]), []);
 same('two themes that look the same are reported; Follow system may match a Studio theme', sameLooks({ system: 'a', 'studio-light': 'a', 'studio-dark': 'b', classic: 'b' }), ['studio-dark looks the same as classic']);
 // View, Snap to grid (studios that place things freely): after App theme, before the panels
-const V = l => l.map(t => (t === '-' ? '-' : { t, sc: '' })), view = l => menuProblems({ File: [], Edit: [], View: V(l), Map: [], Help: [] }, { name: 'X' }).filter(x => /^View: Snap to grid/.test(x));
+const V = l => l.map(t => (t === '-' ? '-' : { t, sc: '' })), view = l => menuProblems({ File: [], Edit: [], View: V(l), Map: [], Help: [] }, { name: 'X' }).filter(x => /^View:.*Snap to grid/.test(x));
 same('Snap to grid between App theme and the panels is allowed', view(['Screenshot mode', 'App theme', '-', 'Snap to grid', '-', 'Outline panel']), []);
 same('Snap to grid before App theme is reported', view(['Snap to grid', 'Screenshot mode', 'App theme', '-', 'Outline panel']).length, 1);
+same('a View without Snap to grid is reported', menuProblems({ File: [], Edit: [], View: V(['Screenshot mode', 'App theme', '-', 'Outline panel']), Map: [], Help: [] }, { name: 'X' }).filter(x => /^View: no Snap to grid/.test(x)).length, 1);
 same('Snap to grid among the panels is reported', view(['Screenshot mode', 'App theme', '-', 'Outline panel', 'Snap to grid']).length, 1);
 process.exit(failures() ? 1 : 0);

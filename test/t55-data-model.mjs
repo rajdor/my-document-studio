@@ -93,6 +93,24 @@ f = await waitEmbed('Invoice');
 same('re-opened: the model keeps its theme, the app is the editor\'s app theme again', await f.evaluate(() => [document.documentElement.dataset.appTheme, document.getElementById('svg').dataset.cskin]), ['blueprint', 'midnight']);
 await f.evaluate(() => { setContentSkin('blueprint'); }); await sleep(200); await f.evaluate(() => embedDone()); await closed();
 
+// 3d. placement inside the document: View, Snap to grid; the + on a table's edge dragged into open space adds a related entity
+await pg.evaluate(() => document.querySelector('#doc .dg.dm').dispatchEvent(new MouseEvent('dblclick', { bubbles: true })));
+f = await waitEmbed('Invoice');
+same('embedded: View has Snap to grid, on', await f.evaluate(() => !!menuItems('view').find(i => i.label === 'Snap to grid' && i.check)), true);
+await f.evaluate(() => fitView(true)); await sleep(900);
+const fo = await pg.evaluate(() => { const r = document.querySelector('#dm-overlay iframe').getBoundingClientRect(); return [r.x, r.y]; });
+const tb = await f.evaluate(() => { const id = M.entities.find(e => e.name === 'Customer').id, r = document.querySelector(`.node[data-id="${id}"] .cframe`).getBoundingClientRect(); return { id, x: r.x + r.width / 2, y: r.y + 12, right: [r.x + r.width, r.y + r.height / 2] }; });
+const ne0 = await f.evaluate(() => [M.entities.length, M.relationships.length]);
+await pg.mouse.move(fo[0] + tb.x, fo[1] + tb.y); await sleep(250);
+const hp = await f.evaluate(id => { const r = document.querySelectorAll(`.node[data-id="${id}"] .lhd circle`)[1].getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, tb.id);
+await pg.mouse.move(fo[0] + hp[0], fo[1] + hp[1]); await pg.mouse.down();
+for (let i = 1; i <= 12; i++) { await pg.mouse.move(fo[0] + hp[0] + 18 * i, fo[1] + hp[1] - 12 * i); await sleep(15); }
+await pg.mouse.up(); await sleep(500); await pg.keyboard.press('Escape'); await sleep(200);
+same('embedded: dragging the + into open space adds a related entity', await f.evaluate(id => { const e = M.entities[M.entities.length - 1]; return [M.entities.length, M.relationships.length, M.relationships.some(r => r.from === id && r.to === e.id)]; }, tb.id), [ne0[0] + 1, ne0[1] + 1, true]);
+await f.evaluate(() => setSnap(false)); await sleep(200);
+await f.evaluate(() => embedDone()); await closed();
+same('Done keeps the new entity and Snap to grid off in the document\'s model', await pg.evaluate(() => { const m = JSON.parse(document.querySelector('#doc .dg.dm').getAttribute('data-dms')).models[0]; return [m.entities.length, m.layout.snap]; }), [ne0[0] + 1, false]);
+
 // 4. save and re-open
 const html = await pg.evaluate(() => DocumentStudio.build());
 check('saved data model carries its model', /data-dms="\{&quot;format&quot;:&quot;data-model-studio&quot;/.test(html), html.slice(0, 200));

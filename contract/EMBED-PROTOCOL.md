@@ -125,7 +125,7 @@ The three studios share one toolbar and menu pattern, so a person moving between
 - **Menu bar.** File, Edit, View, then the studio's own menu, then Help.
 - **File.** On its own: New; Open... (Ctrl+O); a separator; Save (Ctrl+S); Save as... (Ctrl+Shift+S); a separator; the exports, each named `Export ...`. Inside Document Studio: Done (`put it into the document`), Cancel.
 - **Edit.** Undo (Ctrl+Z), Redo (Ctrl+Y); separator; Cut (Ctrl+X), Copy (Ctrl+C), Paste (Ctrl+V), Delete (Del); separator; Select all (Ctrl+A); separator; Copy style (Alt+Shift+C), Paste style (Alt+Shift+V). A studio may add its own items inside these groups (Duplicate, draw.io XML).
-- **View.** First Zoom in (Ctrl++), Zoom out (Ctrl+-), Actual size (Ctrl+0), Fit to screen (Ctrl+Shift+H), then a separator; **Screenshot mode** with **App theme** straight after it; the panels last, each named `... panel`. A studio that lets you place things freely (Diagram Studio, Mind Map Studio) has **Snap to grid**, ticked while it is on, after App theme and before the panels: saved in the item, on for a new one, undoable, and **Alt** while dragging skips it.
+- **View.** First Zoom in (Ctrl++), Zoom out (Ctrl+-), Actual size (Ctrl+0), Fit to screen (Ctrl+Shift+H), then a separator; **Screenshot mode** with **App theme** straight after it; the panels last, each named `... panel`. Every studio places things freely and has **Snap to grid**, ticked while it is on, after App theme and before the panels: saved in the item, on for a new one, undoable, and **Alt** while dragging skips it.
 - **Help.** Ends with a separator and **About <App name>**.
 
 ## Retired names

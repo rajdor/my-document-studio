@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8CndHyQe95Bc7MOtNMkO0WxVEiTNPPMB3Y7rA9D5CpM=' 'sha256-QTsHcMKrAk2HTNCT2KY62MVt7T498zlZqYCwJimAj+E=' 'sha256-M6SWFqrQoifkqEPzYVvh9EYzKZBy3GChxVramkRkJyw=' 'sha256-Q6xwmXwYScZvt3K/5YcpDokYjCO+8Wpa0nCZJxH3hp0=' 'sha256-OaCFh0491fwnMKGjhGiigd2RN5ra5fIiqwbYBxkLY6M=' 'sha256-Xb06wJlCoyULBRwa0fQaLHG48GMbSayOtyDbobYKNpM=' 'sha256-e5CVI2FnVCxhGVvba1lnWTZA6VBcn9fFnyGGnG1F5bI='; style-src 'unsafe-inline' data:; img-src data: blob:; font-src data:; connect-src data: blob:; frame-src 'self' blob: data:; child-src 'self' blob: data:; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8CndHyQe95Bc7MOtNMkO0WxVEiTNPPMB3Y7rA9D5CpM=' 'sha256-QTsHcMKrAk2HTNCT2KY62MVt7T498zlZqYCwJimAj+E=' 'sha256-M6SWFqrQoifkqEPzYVvh9EYzKZBy3GChxVramkRkJyw=' 'sha256-Q6xwmXwYScZvt3K/5YcpDokYjCO+8Wpa0nCZJxH3hp0=' 'sha256-tz6gPCaTFOaMbTi+Rg5TT00+dcG2IvTmpPXLDsWLXPg=' 'sha256-Xb06wJlCoyULBRwa0fQaLHG48GMbSayOtyDbobYKNpM=' 'sha256-e5CVI2FnVCxhGVvba1lnWTZA6VBcn9fFnyGGnG1F5bI='; style-src 'unsafe-inline' data:; img-src data: blob:; font-src data:; connect-src data: blob:; frame-src 'self' blob: data:; child-src 'self' blob: data:; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Document Studio</title>
 <style id="doc-css">body { margin: 0; }
@@ -7491,7 +7491,7 @@ Object.assign(window.DiagramStudio, { menuDefs, mkHsvPicker, hexToHsv, hsvToHex,
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OaCFh0491fwnMKGjhGiigd2RN5ra5fIiqwbYBxkLY6M='; style-src 'unsafe-inline'; img-src blob: data:; font-src data:; connect-src https://api.anthropic.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tz6gPCaTFOaMbTi+Rg5TT00+dcG2IvTmpPXLDsWLXPg='; style-src 'unsafe-inline'; img-src blob: data:; font-src data:; connect-src https://api.anthropic.com; base-uri 'none'; form-action 'none'">
 <title>Data Model Studio</title>
 <style>
 :root,[data-cskin]{
@@ -7911,6 +7911,7 @@ svg.three .cshadow{display:none}
 .hull.sel .hbody{stroke-width:2}
 /* hovering highlights what is connected but dims nothing */
 .lhd{display:none;fill:var(--accent);stroke:var(--card);stroke-width:2;cursor:crosshair}
+.lhd path{fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round}
 .node:hover .lhd{display:inline}
 svg.panning .lhd,svg.three .lhd{display:none}
 .edge.esel .line{stroke:var(--accent);stroke-width:2.2}
@@ -9139,6 +9140,7 @@ function normalize(j) {
   if (Object.keys(ls).length) out.layout.lineStyles = ls; else delete out.layout.lineStyles;
   if (!isLineStyle(L.lines) || L.lines === 'elbow') delete out.layout.lines;
   if (L.roundLines !== false) delete out.layout.roundLines;
+  if (L.snap !== false) delete out.layout.snap;
   const notes = arr(L.notes).map(n => ({ ...n, id: n.id != null && n.id !== '' ? String(n.id) : uid('n'), text: str(n.text), x: num(n.x) ? n.x : 0, y: num(n.y) ? n.y : 0, w: num(n.w) && n.w > 0 ? n.w : 200 }));
   if (notes.length) out.layout.notes = notes; else delete out.layout.notes;
   if (!validContent(L.theme)) delete out.layout.theme; else out.layout.theme = skinId(L.theme);   // a content theme (the Blueprint family) or an earlier app theme
@@ -10742,7 +10744,7 @@ function drawEntity(n) {
     y += rh;
   }
   g.append(s('rect', { class: 'cframe' + (e.status === 'proposed' ? ' proposed' : '') + (dc.frame ? ' solidf' : ''), x: x0, y: y0, width: w, height: hh, rx: 10, style: dc.frame ? `stroke:${dc.frame}` : null }));
-  if (solo() && !view.forExport) for (const [hx, hy] of [[0, y0], [x0 + w, 0], [0, y0 + hh], [x0, 0]]) g.append(s('circle', { class: 'lhd', cx: hx, cy: hy, r: 5.5 }));   // drag from one to another entity to link them
+  if (solo() && !view.forExport) for (const [hx, hy] of [[0, y0], [x0 + w, 0], [0, y0 + hh], [x0, 0]]) { const hd = s('g', { class: 'lhd', transform: `translate(${hx},${hy})` }); hd.append(s('circle', { r: 7 }), s('path', { d: 'M-3.5 0H3.5M0 -3.5V3.5' })); g.append(hd); }   // the +: drag it onto another entity to link them, or into open space for a new related entity
   n.fogEl = s('rect', { class: 'fogr', x: x0, y: y0, width: w, height: hh, rx: 10 }); g.append(n.fogEl);
 }
 function drawActor(n) {
@@ -11199,6 +11201,10 @@ function editNote(id) {
 
 /* --- selecting several, moving, aligning, copying and pasting --- */
 const GRID = 10;
+/* View, Snap to grid (as in Diagram Studio and Mind Map Studio): on unless the model's layout says snap: false; Alt while dragging skips it */
+const snapOn = () => M.layout.snap !== false;
+function setSnap(on) { if (on === snapOn()) return; undoStack.push(JSON.stringify(M)); if (on) delete M.layout.snap; else M.layout.snap = false; save(); updateSaveUI(); scheduleInspector(); }
+const onGridIf = (v, alt) => (snapOn() && !alt ? Math.round(v / GRID) * GRID : v);
 function setMulti(ids) {
   ids = [...new Set(ids)].filter(id => view.nodes.has(id));
   if (ids.length === 1) { const id = ids[0]; selectItem({ type: entityOf(id) ? 'entity' : 'actor', id }); return; }
@@ -11792,7 +11798,7 @@ svg.addEventListener('pointermove', e => {
   if (!drag.moved) return;
   const toWorld = (ps) => { if (!view.mode3d) { const k = view.tf.k; return { x: dx / k, y: dy / k, z: 0 }; } const b = camBasis(view.cam); const L = Math.max(view.lift, .2); return { x: (dx * b.right.x + dy * b.up.x) / ps, y: (dx * b.right.y + dy * b.up.y) / ps, z: (dx * b.right.z + dy * b.up.z) / ps / L }; };
   if (drag.type === 'act') return;
-  if (drag.type === 'note') { const nt = noteById(drag.id); if (!nt) return; if (!drag.pushed) { undoStack.push(drag.snap); drag.pushed = true; } let nx = drag.ox + dx / view.tf.k, ny = drag.oy + dy / view.tf.k; if (!e.altKey) { nx = Math.round(nx / GRID) * GRID; ny = Math.round(ny / GRID) * GRID; } nt.x = Math.round(nx); nt.y = Math.round(ny); renderNotes(); return; }
+  if (drag.type === 'note') { const nt = noteById(drag.id); if (!nt) return; if (!drag.pushed) { undoStack.push(drag.snap); drag.pushed = true; } let nx = drag.ox + dx / view.tf.k, ny = drag.oy + dy / view.tf.k; if (!e.altKey && snapOn()) { nx = Math.round(nx / GRID) * GRID; ny = Math.round(ny / GRID) * GRID; } nt.x = Math.round(nx); nt.y = Math.round(ny); renderNotes(); return; }
   if (drag.type === 'box') { const r = svg.getBoundingClientRect(); drag.x1 = (e.clientX - r.left - view.tf.x) / view.tf.k; drag.y1 = (e.clientY - r.top - view.tf.y) / view.tf.k; drawBox(drag); return; }
   if (drag.type === 'rhandle') { const r = svg.getBoundingClientRect(); routeDrag(drag, Math.round((e.clientX - r.left - view.tf.x) / view.tf.k), Math.round((e.clientY - r.top - view.tf.y) / view.tf.k), e); return; }
   if (drag.type === 'cend' || drag.type === 'cmove') {
@@ -11816,7 +11822,7 @@ svg.addEventListener('pointermove', e => {
   if (drag.type === 'node') {
     const n = view.nodes.get(drag.id); if (!n) return; const w = toWorld(drag.ps); n.tween = null;
     let nx = drag.ox + w.x, ny = drag.oy + w.y;
-    if (!view.mode3d && !e.altKey) { nx = Math.round((nx - n.w / 2) / GRID) * GRID + n.w / 2; ny = Math.round((ny - n.h / 2) / GRID) * GRID + n.h / 2; }   // the box's corner on the grid; Alt moves freely
+    if (!view.mode3d && !e.altKey && snapOn()) { nx = Math.round((nx - n.w / 2) / GRID) * GRID + n.w / 2; ny = Math.round((ny - n.h / 2) / GRID) * GRID + n.h / 2; }   // the box's corner on the grid; Alt moves freely
     n.tx = n.cx = nx; n.ty = n.cy = ny; n.tz = n.cz = drag.oz + w.z; n.pinned = true;
     for (const o of drag.others || []) { o.m.tween = null; o.m.tx = o.m.cx = o.ox + (nx - drag.ox); o.m.ty = o.m.cy = o.oy + (ny - drag.oy); o.m.pinned = true; }
     kick();
@@ -11842,7 +11848,7 @@ svg.addEventListener('pointerup', e => {
     if (t) { const other = connEndPos(view.conn[d.end === 'a' ? 'b' : 'a']), n = view.nodes.get(t.id); view.conn[d.end] = { ...t, side: other.x >= n.cx ? 1 : -1 }; if (view.conn.a.id && view.conn.b.id) finishConn(); }
     renderConn(); return;
   }
-  if (d.type === 'link') { if (d.el) d.el.remove(); if (!d.moved) { openPopover({ type: 'entity', id: d.id }, e.clientX, e.clientY); return; } const hit = document.elementFromPoint(e.clientX, e.clientY); const tn = hit && hit.closest && hit.closest('.node'); const to = tn && tn.dataset.id; const tr = hit && hit.closest && hit.closest('[data-row^="a:"]'); if (to && entityOf(to) && actorOf(d.id)) soloAddMethod({ actor: d.id, entity: to }); else if (to && entityOf(to) && entityOf(d.id)) { if (d.attr != null && tr && tn.contains(tr)) soloLinkAttrs(d.id, d.attr, to, +tr.dataset.row.slice(2)); else if (d.attr != null) { if (to !== d.id) soloLinkAttrToEntity(d.id, d.attr, to); } else soloAddRel(d.id, to); } return; }
+  if (d.type === 'link') { if (d.el) d.el.remove(); if (!d.moved) { openPopover({ type: 'entity', id: d.id }, e.clientX, e.clientY); return; } const hit = document.elementFromPoint(e.clientX, e.clientY); const tn = hit && hit.closest && hit.closest('.node'); const to = tn && tn.dataset.id; const tr = hit && hit.closest && hit.closest('[data-row^="a:"]'); if (to && entityOf(to) && actorOf(d.id)) soloAddMethod({ actor: d.id, entity: to }); else if (to && entityOf(to) && entityOf(d.id)) { if (d.attr != null && tr && tn.contains(tr)) soloLinkAttrs(d.id, d.attr, to, +tr.dataset.row.slice(2)); else if (d.attr != null) { if (to !== d.id) soloLinkAttrToEntity(d.id, d.attr, to); } else soloAddRel(d.id, to); } else if (!to && !tn && entityOf(d.id) && d.attr == null) { const r = svg.getBoundingClientRect(); soloAddEntity({ at: { x: onGridIf((e.clientX - r.left - view.tf.x) / view.tf.k, e.altKey), y: onGridIf((e.clientY - r.top - view.tf.y) / view.tf.k, e.altKey) }, relFrom: d.id }); } return; }
   if (d.type === 'dres') { if (d.moved) { syncLayout(); save(); settleDomain(d.id); } return; }
   if (d.type === 'node') { view.dragId = null; for (const H of view.hulls.values()) H.g.classList.remove('droptarget'); }
   if (d.moved) { if (d.type === 'node' || d.type === 'hull') { syncLayout(); save(); } if (d.type === 'hull') settleDomain(d.id); if (d.type === 'node') { const n = view.nodes.get(d.id); if (n) dropEntity(n, d.ox, d.oy); updateHulls(); } return; }
@@ -12002,6 +12008,7 @@ function soloAddEntity(o = {}) {
     if (o.domain) e.domain = o.domain;
     if (o.at && !view.mode3d) { M.layout.positions[e.id] = { x: Math.round(o.at.x), y: Math.round(o.at.y), pinned: true }; const d = domainAt(o.at.x, o.at.y); if (d && !e.domain && !domLocked(d.id || d)) e.domain = d.id || d; }   // dropped from the shape panel
     if (!view.mode3d && M.entities.length === 1) { const c = viewCentre(); M.layout.positions[e.id] = { x: Math.round(c.x), y: Math.round(c.y) }; }
+    if (o.relFrom && entityOf(o.relFrom)) { const r = addRel(o.relFrom, e.id, { status: 'confirmed' }); if (!r.keys) migrateKeys(r); }   // dragged out of another entity's +
     touch(e.id);
   });
   selectItem({ type: 'entity', id: e.id }); afterDraw(() => startRowEdit(e.id, 'title'));
@@ -12170,6 +12177,7 @@ function renderModelPanel(root) {
   root.append(isec('Style',
     frow('Headers', fSel('hdr', [['tint', 'Light tint'], ['solid', 'Solid colour']], styleOf().header || 'tint', v => setStyle('header', v))),
     frow('Keys', fSel('keys', [['icon', 'Key icon'], ['column', 'PK / FK column']], styleOf().keys || 'icon', v => setStyle('keys', v)))));
+  root.append(isec('Grid', frow('Snap to grid', fChk('snap', snapOn(), v => setSnap(v), 'Keep dragged tables and notes on a 10 px grid; Alt while dragging places freely'))));
   const upc = fn => soloEdit(null, () => { fn(); for (const e of M.entities) touch(e.id); });
   const classes = M.classes || [];
   root.append(isec('Table classes', classes.length ? h('div', { class: 'ilist' }, ...classes.map((c, i) => {
@@ -13270,7 +13278,7 @@ function buildHelp() {
     h('h4', {}, 'Views and tabs'),
     dl([['Entities', 'the data model on the canvas.'], ['Journeys', 'the journeys as a map, a storyboard, or a matrix of who touches what. Appears once there are journeys.'], ['Tabs', 'each tab above the canvas is a separate model in the same file. Double-click a tab to rename it; right-click for more. SVG, PNG and draw.io export the visible tab; Save writes every tab to one .dms.json file.']]),
     h('h4', {}, three ? 'On the canvas (3D)' : 'On the canvas'),
-    h('p', {}, three ? 'Drag to rotate all the way round. Shift-drag or right-drag to pan. Scroll to zoom. Double-click a table to fly to it.' : so ? 'Drag empty space to select several (Shift adds to the selection). Scroll, right-drag, middle-drag or hold Space and drag to pan; Ctrl+scroll to zoom. Drag tables to arrange them, or into and out of a domain. Drag a domain\'s area or name to move it with its tables; drag its corner handles to resize it. Move a table by its title. Drag an attribute onto another table (or onto one of its attributes) to link them by that attribute. Double-click a name, attribute or method to edit it in place; Tab moves on. Shift-drag from one table to another to link them, or from an actor to a table to give it a method. The Link tool drops a connector whose ends you drag onto tables.' : 'Drag empty space (or right-drag anywhere) to pan, and scroll to zoom. Drag tables to arrange them, or into and out of a domain. Drag a domain\'s area to move it with its tables. Click anything to tell me what you think about it.'),
+    h('p', {}, three ? 'Drag to rotate all the way round. Shift-drag or right-drag to pan. Scroll to zoom. Double-click a table to fly to it.' : so ? 'Drag empty space to select several (Shift adds to the selection). Scroll, right-drag, middle-drag or hold Space and drag to pan; Ctrl+scroll to zoom. Drag tables to arrange them, anywhere on the canvas, or into and out of a domain; View, Snap to grid keeps them on a 10 px grid (Alt while dragging places freely). Drag the + on a table\'s edge onto another table to link them, or into open space for a new related table there. Drag a domain\'s area or name to move it with its tables; drag its corner handles to resize it. Move a table by its title. Drag an attribute onto another table (or onto one of its attributes) to link them by that attribute. Double-click a name, attribute or method to edit it in place; Tab moves on. Shift-drag from one table to another to link them, or from an actor to a table to give it a method. The Link tool drops a connector whose ends you drag onto tables.' : 'Drag empty space (or right-drag anywhere) to pan, and scroll to zoom. Drag tables to arrange them, or into and out of a domain. Drag a domain\'s area to move it with its tables. Click anything to tell me what you think about it.'),
     h('h4', {}, 'Keys'),
     dl([['Ctrl+O', 'open a file'], ['Ctrl+S / Ctrl+Shift+S', 'save / save as'], ['Ctrl+Z / Ctrl+Y', 'undo / redo'], ['Ctrl+C / X / V / D', 'copy, cut, paste, duplicate'], ['Delete', 'delete the selection'], ['Ctrl+A', 'select all'],
       ['Alt+Shift+C / V', 'copy and paste style'], ['Arrow keys', 'nudge (Shift: one grid cell)'], ['Enter or F2', 'rename the selected table or domain'], ['Ctrl++ / Ctrl+- / Ctrl+0', 'zoom in, out, actual size'], ['Ctrl+Shift+H', 'fit to screen'],
@@ -14481,6 +14489,7 @@ function menuItems(name) {
       ...LINE_STYLES.map(([k, l]) => ({ label: 'Lines: ' + l.toLowerCase(), check: lineDefault() === k, fn: () => setLines(k) })), { label: 'Rounded corners', sub: 'on elbows', check: roundLines(), fn: () => setRoundLines(!roundLines()) }, '-',
       { label: '3D', sub: '3', check: view.mode3d, fn: () => view.mode3d ? exit3D() : enter3D() }, '-',
       { label: 'Screenshot mode', check: document.body.classList.contains('shot'), fn: () => setShot(!document.body.classList.contains('shot')) }, { label: 'App theme', items: appThemeItems() }, '-',
+      { label: 'Snap to grid', check: snapOn(), fn: () => setSnap(!snapOn()) }, '-',
       { label: 'Shape panel', items: PAL_MODES.map(([id, l, sub]) => ({ label: l, sub, check: palMode() === id, fn: () => setPalMode(id) })) }, { label: 'Properties panel', items: PANEL_MODES.map(([id, l, sub]) => ({ label: l, sub, check: view.panelMode === id, fn: () => setPanelMode(id) })) }],
     model: [{ label: 'Add entity', fn: () => soloAddEntity() }, { label: 'Add actor', fn: soloAddActor }, { label: 'Add domain', fn: soloAddDomain }, { label: 'Add relationship', fn: dropConnector }, { label: 'Add note', fn: () => { const c = viewCentre(); addNote(c.x - 100, c.y - 30); } }, '-',
       { label: 'Auto-arrange', fn: arrangeAll }, sel > 1 && '-', sel > 1 && { label: 'Align left', fn: () => alignSelected('left') }, sel > 1 && { label: 'Align centres', fn: () => alignSelected('centre') }, sel > 1 && { label: 'Align right', fn: () => alignSelected('right') },

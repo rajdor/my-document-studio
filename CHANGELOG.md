@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Data Model Studio (vendor/): View, Snap to grid, and the + on a table's edge adds a related entity when dragged into open space. Contract: every studio now has Snap to grid.
 - Mind Map Studio (vendor/): topics can be placed freely (a topic dragged far into open space used to vanish and jump back), the + beside a topic drags out a new subtopic to where it is let go, and View, Snap to grid. t61 checks them inside the document.
 - Contract: View, Snap to grid, in the studios that place things freely (Diagram Studio, Mind Map Studio), sits after App theme and before the panels; menuProblems checks it and t65 checks that check.
 - New, Open, Save, Save as, Undo, Redo, Help, the App theme palette and the three cell alignments use Diagram Studio's line icons (src/icons/), the same drawings as the studios. Contract: no Phosphor icon may be left in a studio's interface (phosphorInUi), and Document Studio's icons for the studios' commands must match theirs (iconsDiffer).
