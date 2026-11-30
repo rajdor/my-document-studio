@@ -1,0 +1,18 @@
+# Changelog
+
+## 1.0.0 (30 November 2026)
+
+First release. Two offline, single-file programs built from one source:
+
+- **Document Studio** (`my-document-studio.html`): open, write and save one HTML document at a time, WYSIWYG.
+- **Notebook Studio** (`my-notebook-studio.html`): the same editor with an explorer panel that turns a folder on disk into a notebook of pages, with history, trash, sorting and favourites, and editors for Markdown and for plain text, data and code files.
+
+What they do:
+
+- Write documents in one of seven document themes (Blueprint, Drafting, Swiss, Field notes, Editorial, Nord, Coastal); what you see while editing is what the saved page looks like. An app theme sets the look of the editor's own controls.
+- Headings, lists, checklists, Q&A lists, boxes for the reader, code blocks, pills, ID tags, links, emoji, dividers and an index built from the headings, with folding sections while editing.
+- Tables and fancy tables: add, delete, merge and split rows and columns, header and sub header rows and columns, column widths by dragging, cell selection, cell colours, alignment, spacing, padding, borders and corners, and spreadsheet-style pasting of cells.
+- Diagrams, data models and mind maps drawn in the built-in Diagram Studio, Data Model Studio and Mind Map Studio, placed in the page as searchable SVG with their source kept beside them, so they open again whole. A new one starts in the document's theme and follows it.
+- Pictures, Mermaid flowcharts and diagrams drawn with HTML boxes on pages from elsewhere can be made into editable diagrams.
+- Notes in the margin, Inspect formatting, Show blocks, Copy format, Clear format and Repeat last toolbar command.
+- Saves one self-contained, plain-ASCII HTML page that opens in any browser, holds no script and allows none. Nothing is loaded from the network, and a Content Security Policy runs only the editor's own scripts.
