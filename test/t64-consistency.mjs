@@ -18,6 +18,7 @@ await consistency({
   build: { inputs: ['build.js', 'package.json', 'studios.js', 'src', 'vendor'], outputs: ['my-document-studio.html', 'my-notebook-studio.html'] },
   vendor: studios.map(s => ({ from: path.join(s.dir, s.file), to: 'vendor/' + s.file })),
   page: pg,
+  chrome: { bar: '#tbar' },   // the interface font, as in the studios (EMBED-PROTOCOL.md, Toolbar and menus)
   // Help, from its toolbar button: the line at its foot names the program and its version
   about: { name: IS_NOTEBOOK ? 'Notebook Studio' : 'Document Studio', after: ' ', read: () => { document.querySelector('[data-a="help"]').click(); const t = document.getElementById('help-info').textContent; document.getElementById('help').close(); return t; } },
   themes: () => {

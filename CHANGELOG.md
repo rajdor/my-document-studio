@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- The three studios carried in vendor/ share one toolbar and menu pattern: the same interface font, the zoom, style, Screenshot (camera icon only), Export, Cancel and Done group at the right, and the same File, Edit, View and Help menus. See the studios' changelogs.
+- Contract: a new section, Toolbar and menus, in EMBED-PROTOCOL.md, with checks in contract.mjs (toolbarProblems, menuProblems, uiFontProblems). Each studio checks its toolbar, menus and interface font against it on its own and inside Document Studio; Document Studio checks its own interface font. The earlier checks compared each app only with itself, so drift between the apps went unnoticed.
+
 ## 1.0.0 (30 November 2026)
 
 First release. Two offline, single-file programs built from one source:

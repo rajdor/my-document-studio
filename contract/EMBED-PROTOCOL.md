@@ -113,6 +113,20 @@ Network (the only network hosts an app may name):
 
 Every app names itself and its version in its own Help, in the same words: `<App name> <version>`, where the version is the one in that repository's `package.json`. The studios have **About <App name>** as the last item of the Help menu, and its dialog starts `<App name> <version>.`; Document Studio and Notebook Studio show it at the foot of the Help dialog, as `<App name> <version> | Document: ...`. Checked by each app's drift test (`consistency` in `contract.mjs`, option `about`).
 
+## Toolbar and menus
+
+The three studios share one toolbar and menu pattern, so a person moving between them, or between a studio and Document Studio, finds the same thing in the same place. Each studio marks its shared toolbar controls with `data-tool`. Checked by each studio's drift test (`consistency`, option `chrome`, on its own) and contract test (`studioContract`, inside Document Studio); the interface font also in Document Studio's.
+
+- **Interface font.** Menus, toolbar and panels use the interface font, never a diagram or document style's font (those are for the item itself, on the canvas and in its picture): `Aptos` first; then `Inter` in the Flat / Minimal, Material Design and Neumorphism app themes; otherwise the system font.
+- **Toolbar order.** On its own: new, open, save, undo, redo, delete, then the studio's own tools; at the right, together: zoom out, zoom, zoom in, fit, style, screenshot, export. Inside Document Studio: no new, open, save or export, and the right-hand group ends with Cancel and Done. Nothing else sits in the right-hand group.
+- **Buttons.** Icon only: new, open, save, undo, redo, delete, zoom out, zoom in and **screenshot** (one camera icon, the same drawing in every studio, with `aria-label="Screenshot"`). With words: **Fit**, the style's name with a chevron, **Export**, **Cancel**, **Done**. Help is in the Help menu only, never a toolbar button. The toolbar is 40 px high; Cancel and Done are 30 px.
+- **Tooltips.** Shortcuts in brackets, the same in every studio: Open (Ctrl+O), Save (Ctrl+S), Undo (Ctrl+Z), Redo (Ctrl+Y), Delete (Del), Zoom out (Ctrl+-), Zoom in (Ctrl++), Fit to screen (Ctrl+Shift+H). Screenshot `Screenshot mode: only the <item>, ...`; Export `Export: <formats>`; Cancel `Close without changing the document`; Done `Put this <item> into the document`.
+- **Menu bar.** File, Edit, View, then the studio's own menu, then Help.
+- **File.** On its own: New; Open... (Ctrl+O); a separator; Save (Ctrl+S); Save as... (Ctrl+Shift+S); a separator; the exports, each named `Export ...`. Inside Document Studio: Done (`put it into the document`), Cancel.
+- **Edit.** Undo (Ctrl+Z), Redo (Ctrl+Y); separator; Cut (Ctrl+X), Copy (Ctrl+C), Paste (Ctrl+V), Delete (Del); separator; Select all (Ctrl+A); separator; Copy style (Alt+Shift+C), Paste style (Alt+Shift+V). A studio may add its own items inside these groups (Duplicate, draw.io XML).
+- **View.** First Zoom in (Ctrl++), Zoom out (Ctrl+-), Actual size (Ctrl+0), Fit to screen (Ctrl+Shift+H), then a separator; **Screenshot mode** with **App theme** straight after it; the panels last, each named `... panel`.
+- **Help.** Ends with a separator and **About <App name>**.
+
 ## Retired names
 
 Names from before the renames. They may appear only where old work is read or moved across: on a line that says `before the rename`, or names an `old` or `OLD` value, or just below such a line (up to five lines).

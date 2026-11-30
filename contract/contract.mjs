@@ -182,12 +182,93 @@ export function sameLooks(looks) {
   return p;
 }
 
+/* ---------- the toolbar and menus: one pattern in every studio (EMBED-PROTOCOL.md, Toolbar and menus) ---------- */
+// The earlier checks compared each app only with itself; these compare every app with the one pattern, so the four cannot drift apart.
+export const UI_FONT = { first: 'Aptos', inter: ['flat-minimal', 'material', 'neumorphism'], never: ['Architects Daughter', 'Crimson Text', 'Lora', 'JetBrains Mono', 'DM Sans'] };
+export const CAMERA = 'M208,56H180.28L166.65,35.56A8,8,0,0,0,160,32H96a8,8,0,0,0-6.65,3.56L75.71,56H48A24,24,0,0,0,24,80V192a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V80A24,24,0,0,0,208,56Zm8,136a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V80a8,8,0,0,1,8-8H80a8,8,0,0,0,6.66-3.56L100.28,48h55.43l13.63,20.44A8,8,0,0,0,176,72h32a8,8,0,0,1,8,8ZM128,88a44,44,0,1,0,44,44A44.05,44.05,0,0,0,128,88Zm0,72a28,28,0,1,1,28-28A28,28,0,0,1,128,160Z';   // the Screenshot button's icon (Phosphor camera), the same drawing in every studio
+export const TOOLS = {
+  solo: ['new', 'open', 'save', 'undo', 'redo', 'delete', 'zoom-out', 'zoom', 'zoom-in', 'fit', 'style', 'screenshot', 'export'],
+  embed: ['undo', 'redo', 'delete', 'zoom-out', 'zoom', 'zoom-in', 'fit', 'style', 'screenshot', 'cancel', 'done']
+};
+const TOOL_KEYS = { open: '(Ctrl+O)', save: '(Ctrl+S)', undo: '(Ctrl+Z)', redo: '(Ctrl+Y)', delete: '(Del)', 'zoom-out': '(Ctrl+-)', 'zoom-in': '(Ctrl++)', fit: '(Ctrl+Shift+H)' };
+const TOOL_TIPS = { new: 'New ', open: 'Open', save: 'Save', undo: 'Undo', redo: 'Redo', delete: 'Delete', 'zoom-out': 'Zoom out', 'zoom-in': 'Zoom in', fit: 'Fit to screen', screenshot: 'Screenshot mode: only the ', export: 'Export: ', cancel: 'Close without changing the document', done: 'Put this ' };
+const TOOL_TEXT = { new: '', open: '', save: '', undo: '', redo: '', delete: '', 'zoom-out': '', 'zoom-in': '', screenshot: '', fit: 'Fit', export: 'Export', cancel: 'Cancel', done: 'Done' };
+// Runs in the page: the shared tools shown, in order, and what else sits in the right-hand group.
+export const toolbarOfPage = sel => {
+  const bar = document.querySelector(sel), br = bar.getBoundingClientRect();
+  const shown = el => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+  const tools = [...bar.querySelectorAll('[data-tool]')].filter(shown).map(el => {
+    const r = el.getBoundingClientRect(), svg = el.querySelector('svg:not(.chev)'), pth = svg && svg.querySelector('path');
+    return { tool: el.dataset.tool, text: el.innerText.replace(/[\uE000-\uF8FF]/g, '').replace(/\s+/g, ' ').trim(), title: el.title || '', aria: el.getAttribute('aria-label') || '',
+      icon: pth ? pth.getAttribute('d') : '', chev: !!el.querySelector('svg.chev'), h: Math.round(r.height), left: Math.round(r.left), right: Math.round(r.right) };
+  });
+  const first = bar.querySelector('[data-tool="zoom-out"]'), extra = [];
+  let before = 0;
+  if (first) for (const el of bar.querySelectorAll('button, select, input')) {
+    if (!shown(el) || el.closest('[data-tool]')) continue;
+    if (first.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) extra.push(el.id || el.title || el.textContent.trim());
+    else before = Math.max(before, Math.round(el.getBoundingClientRect().right));
+  }
+  return { tools, extra, before, barH: Math.round(br.height), barRight: Math.round(br.right) };
+};
+// The interface font of the toolbar and the menu bar, in the page.
+export const uiFontOfPage = sels => sels.map(s => { const el = document.querySelector(s); return el ? getComputedStyle(el).fontFamily : 'missing: ' + s; });
+export function uiFontProblems(fonts, theme) {
+  const p = [];
+  for (const f of fonts) {
+    const fam = f.split(',').map(x => x.trim().replace(/^["']|["']$/g, ''));
+    if (fam[0] !== UI_FONT.first) p.push(theme + ': ' + f + ' does not start with ' + UI_FONT.first);
+    if ((fam[1] === 'Inter') !== UI_FONT.inter.includes(theme)) p.push(theme + ': ' + f + (UI_FONT.inter.includes(theme) ? ' has no Inter second' : ' has Inter second'));
+    const bad = fam.filter(x => UI_FONT.never.includes(x)); if (bad.length) p.push(theme + ': ' + f + ' uses ' + bad.join(', '));
+  }
+  return p;
+}
+export function toolbarProblems(tb, embedded) {
+  const p = [], want = TOOLS[embedded ? 'embed' : 'solo'], got = tb.tools.map(t => t.tool);
+  if (got.join() !== want.join()) p.push('tools in order: ' + got.join(', ') + ' (want ' + want.join(', ') + ')');
+  if (tb.extra.length) p.push('not shared, in the right-hand group: ' + tb.extra.join(', '));
+  const zo = tb.tools.find(t => t.tool === 'zoom-out'), last = tb.tools[tb.tools.length - 1];
+  if (zo && zo.left - tb.before < 16) p.push('the right-hand group does not stand apart at the right (' + (zo.left - tb.before) + ' px after the tools before it)');
+  if (last && tb.barRight - last.right > 16) p.push('the last tool is ' + (tb.barRight - last.right) + ' px from the right end');
+  if (tb.barH < 39 || tb.barH > 41) p.push('toolbar is ' + tb.barH + ' px high (want 40)');
+  for (const t of tb.tools) {
+    if (TOOL_KEYS[t.tool] && !t.title.includes(TOOL_KEYS[t.tool])) p.push(t.tool + ' tooltip "' + t.title + '" lacks ' + TOOL_KEYS[t.tool]);
+    if (TOOL_TIPS[t.tool] && !t.title.startsWith(TOOL_TIPS[t.tool])) p.push(t.tool + ' tooltip "' + t.title + '" does not start "' + TOOL_TIPS[t.tool] + '"');
+    if (t.tool in TOOL_TEXT && t.text !== TOOL_TEXT[t.tool]) p.push(t.tool + ' shows "' + t.text + '" (want "' + TOOL_TEXT[t.tool] + '")');
+    if (t.tool === 'style' && (!t.text || !t.chev)) p.push('style shows no style name and chevron');
+    if (t.tool === 'screenshot' && (t.icon !== CAMERA || t.aria !== 'Screenshot')) p.push('screenshot is not the camera icon with aria-label Screenshot');
+    if ((t.tool === 'cancel' || t.tool === 'done') && t.h !== 30) p.push(t.tool + ' is ' + t.h + ' px high (want 30)');
+    if (!['cancel', 'done', 'zoom'].includes(t.tool) && (t.h < 28 || t.h > 30)) p.push(t.tool + ' is ' + t.h + ' px high (want 28 to 30)');
+  }
+  return p;
+}
+// menus: { File: [{ t, sc } or '-'], ... } in menu bar order; sc is the shortcut or the note at the right.
+const item = i => i === '-' ? '-' : i.t + (i.sc ? ' [' + i.sc + ']' : '');
+const keep = (items, labels, map = x => x) => { const out = []; for (const i of items) { const s = i === '-' ? '-' : labels.includes(map(i.t)) ? item(Object.assign({}, i, { t: map(i.t) })) : null; if (s === null || (s === '-' && (!out.length || out[out.length - 1] === '-')) || (s !== '-' && s === out[out.length - 1])) continue; out.push(s); } while (out[out.length - 1] === '-') out.pop(); return out; };
+export function menuProblems(m, { embedded, name }) {
+  const p = [], names = Object.keys(m), want = (k, got, w) => { if (got.join(' | ') !== w.join(' | ')) p.push(k + ': ' + got.join(' | ') + '  (want ' + w.join(' | ') + ')'); };
+  if (names.length !== 5 || names.slice(0, 3).join() !== 'File,Edit,View' || names[4] !== 'Help') p.push('menu bar: ' + names.join(', ') + ' (want File, Edit, View, its own, Help)');
+  if (embedded) { want('File', m.File.map(item), ['Done [put it into the document]', 'Cancel']); return p; }
+  want('File', keep(m.File, ['New', 'Open…', 'Save', 'Save as…', 'Export'], t => /^Export /.test(t) ? 'Export' : t), ['New', 'Open… [Ctrl+O]', '-', 'Save [Ctrl+S]', 'Save as… [Ctrl+Shift+S]', '-', 'Export']);
+  want('Edit', keep(m.Edit, ['Undo', 'Redo', 'Cut', 'Copy', 'Paste', 'Delete', 'Select all', 'Copy style', 'Paste style']),
+    ['Undo [Ctrl+Z]', 'Redo [Ctrl+Y]', '-', 'Cut [Ctrl+X]', 'Copy [Ctrl+C]', 'Paste [Ctrl+V]', 'Delete [Del]', '-', 'Select all [Ctrl+A]', '-', 'Copy style [Alt+Shift+C]', 'Paste style [Alt+Shift+V]']);
+  want('View starts', m.View.slice(0, 5).map(item), ['Zoom in [Ctrl++]', 'Zoom out [Ctrl+-]', 'Actual size [Ctrl+0]', 'Fit to screen [Ctrl+Shift+H]', '-']);
+  const v = m.View.map(i => i === '-' ? '-' : i.t), si = v.indexOf('Screenshot mode');
+  if (si < 0 || v[si + 1] !== 'App theme') p.push('View: Screenshot mode, then App theme (have ' + v.join(' | ') + ')');
+  const tail = v.slice(v.lastIndexOf('-') + 1);
+  if (!tail.length || tail.some(t => !/ panel$/.test(t))) p.push('View ends with the panels, each "... panel" (have ' + tail.join(', ') + ')');
+  const h = m.Help.map(item);
+  if (h[h.length - 1] !== 'About ' + name || h[h.length - 2] !== '-') p.push('Help ends with a separator and About ' + name + ' (have ' + h.join(' | ') + ')');
+  return p;
+}
+
 /* ---------- a studio in a frame, as Document Studio uses it (rules 1 to 11) ---------- */
 // a: how this studio does what a person does.
 //   embedded(), appTheme(), contentTheme(): in the frame, whether embed mode is on, and the app and item themes shown
 //   change(), done(), cancel(): in the frame, make a change, press Done, press Cancel
 //   themeOf(message): the item theme in a save or rendered message
 //   bad: data the studio cannot read
+//   toolbar, menus(): optional; the toolbar's selector and the menus as menuProblems reads them, checked inside Document Studio
 export async function studioContract({ browser, root, spec, prefix, a }) {
   const st = studio(spec, prefix), host = path.join(root, 'test', 'out', 'contract-host.html');
   fs.mkdirSync(path.dirname(host), { recursive: true });
@@ -226,6 +307,8 @@ window.send = m => f.contentWindow.postMessage(m, '*');</script>`);
   let n = await send({ type: T('init'), ...D(''), title: 'Contract', theme: 'nord', appTheme: 'midnight' }); await sleep(1500);
   same('init: embed mode is on', await f.evaluate(a.embedded), true);
   same('rule 9: the app shows the appTheme given', await f.evaluate(a.appTheme), 'midnight');
+  if (a.toolbar) same('toolbar inside Document Studio: the shared pattern (Toolbar and menus)', toolbarProblems(await f.evaluate(toolbarOfPage, a.toolbar), true), []);
+  if (a.menus) same('menus inside Document Studio: the shared pattern (Toolbar and menus)', menuProblems(await f.evaluate(a.menus), { embedded: true }), []);
   check('rule 9: and does not keep it', !(await f.evaluate(() => JSON.stringify(Object.assign({}, localStorage)))).includes('midnight'));
   same('rule 10: a new item starts in the theme given', await f.evaluate(a.contentTheme), 'nord');
   check('rule 5: no dirty: true before a change', !(await got()).slice(n).some(m => m.type === T('dirty') && m.dirty));
@@ -326,14 +409,21 @@ export async function consistency(o) {
     same('Help says ' + want + ' (the name and package.json\'s version)', String(got || '').trim().slice(0, want.length + 1), want + (o.about.after || '.'));
   }
   same('app themes: the same ids, labels and order as the contract', await pg.evaluate(o.themes), spec.appThemes);
+  // o.chrome: { bar, menubar } selectors, and for a studio name and menus() (run in the page: see menuProblems)
+  if (o.chrome && o.chrome.menus) {
+    same('toolbar: the shared pattern (Toolbar and menus)', toolbarProblems(await pg.evaluate(toolbarOfPage, o.chrome.bar), false), []);
+    same('menus: the shared pattern (Toolbar and menus)', menuProblems(await pg.evaluate(o.chrome.menus), { name: o.chrome.name }), []);
+  }
   same('app themes: ' + spec.defaultAppTheme + ' when nothing was chosen', await pg.evaluate(o.currentTheme), spec.defaultAppTheme);
-  const looks = {}, attr = [];
+  const looks = {}, attr = [], fonts = [];
   for (const { id } of spec.appThemes) {
     await pg.evaluate(o.applyTheme, id); await sleep(60); looks[id] = await pg.evaluate(lookOfPage);
     const a = await pg.evaluate(() => document.documentElement.dataset.appTheme); if (a !== id) attr.push(id + ' gives data-app-theme ' + a);
+    if (o.chrome) fonts.push(...uiFontProblems(await pg.evaluate(uiFontOfPage, [o.chrome.bar + ' button', o.chrome.menubar].filter(Boolean)), id));
   }
   same('app themes: every theme offered has styles of its own', sameLooks(looks), []);
   same('app themes: data-app-theme is always the theme\'s id, the default included', attr, []);
+  if (o.chrome) same('interface font in every app theme: Aptos, Inter in Flat, Material and Neumorphism, never a style\'s font (Toolbar and menus)', fonts, []);
   await pg.evaluate(o.applyTheme, spec.defaultAppTheme);
   if (o.contentThemes) {
     const have = await pg.evaluate(o.contentThemes);

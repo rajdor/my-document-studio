@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Offline by design: nothing may be loaded from or sent to the network, even by a hostile diagram file. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-M6SWFqrQoifkqEPzYVvh9EYzKZBy3GChxVramkRkJyw=' 'sha256-RBm7SAL791Nf0o/68RuLtJMncY6CZDtrPPWyTH2BMIM='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-M6SWFqrQoifkqEPzYVvh9EYzKZBy3GChxVramkRkJyw=' 'sha256-KXRfe/SIj9KpGBa6xvhVKcajf5PlOjUhjcGuLVZeA6c='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src data: blob:; base-uri 'none'; form-action 'none'">
 <title>Diagram Studio</title>
 <style>
 :root {
@@ -56,7 +56,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 #embedCancel { margin-left: auto; }
 .tb svg { width: 18px; height: 18px; }
 .tbsep { width: 1px; height: 22px; background: var(--chrome2); margin: 0 6px; flex: none; }
-#zoomLabel { min-width: 52px; }
+#zoomLabel { min-width: 52px; font: 12px ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace; color: var(--muted); }   /* as in Data Model and Mind Map Studio */
+.tbspacer { flex: 1 0 8px; }   /* zoom, style, Screenshot and Export (or Cancel and Done) sit at the right, as in the other studios */
+#toolbar .tb.endbtn { margin-left: 8px; }
 
 /* main */
 #main { display: grid; grid-template-columns: 196px 1fr 268px; min-height: 0; }
@@ -315,7 +317,9 @@ body.embed .paneltab { display: none !important; }
   --rulerBg: #f4f7fb; --rulerMark: #a9bcd2; --rulerText: #3d5a7a; --rulerLine: #cfdbe8;
   --shadowPop: 3px 4px 0 rgba(18,53,91,.18); --shadowModal: 4px 6px 0 rgba(18,53,91,.2); --radius: 4px; --radiusSm: 3px; --radiusLg: 6px; --tileRadius: 4px; --btnRadius: 4px;
 }
-#docTitle .dtl { color: var(--faint); margin-right: 2px; }
+#docTitle .dtl { color: var(--muted); margin-right: 2px; }
+#docTitle .dtn { color: var(--text); font-weight: 600; }
+#docTitle .dte { color: var(--muted); }
 #docTitle.fixed { cursor: default; }
 #docTitle.fixed:hover { background: none; }
 
@@ -4348,6 +4352,10 @@ const ICONS = {
   help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17.5v.1"/>'
 };
 function icon(name) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + ICONS[name] + '</svg>'; }
+// The few toolbar icons shared with Data Model Studio and Mind Map Studio, the same Phosphor drawings in all three: the
+// style menu (palette) and Screenshot mode (camera).
+const SHARED_ICONS = { camera: "<path d=\"M208,56H180.28L166.65,35.56A8,8,0,0,0,160,32H96a8,8,0,0,0-6.65,3.56L75.71,56H48A24,24,0,0,0,24,80V192a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V80A24,24,0,0,0,208,56Zm8,136a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V80a8,8,0,0,1,8-8H80a8,8,0,0,0,6.66-3.56L100.28,48h55.43l13.63,20.44A8,8,0,0,0,176,72h32a8,8,0,0,1,8,8ZM128,88a44,44,0,1,0,44,44A44.05,44.05,0,0,0,128,88Zm0,72a28,28,0,1,1,28-28A28,28,0,0,1,128,160Z\"/>", palette: "<path d=\"M200.77,53.89A103.27,103.27,0,0,0,128,24h-1.07A104,104,0,0,0,24,128c0,43,26.58,79.06,69.36,94.17A32,32,0,0,0,136,192a16,16,0,0,1,16-16h46.21a31.81,31.81,0,0,0,31.2-24.88,104.43,104.43,0,0,0,2.59-24A103.28,103.28,0,0,0,200.77,53.89Zm13,93.71A15.89,15.89,0,0,1,198.21,160H152a32,32,0,0,0-32,32,16,16,0,0,1-21.31,15.07C62.49,194.3,40,164,40,128a88,88,0,0,1,87.09-88h.9a88.35,88.35,0,0,1,88,87.25A88.86,88.86,0,0,1,213.81,147.6ZM140,76a12,12,0,1,1-12-12A12,12,0,0,1,140,76ZM96,100A12,12,0,1,1,84,88,12,12,0,0,1,96,100Zm0,56a12,12,0,1,1-12-12A12,12,0,0,1,96,156Zm88-56a12,12,0,1,1-12-12A12,12,0,0,1,184,100Z\"/>" };
+function sharedIcon(name) { return '<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">' + SHARED_ICONS[name] + '</svg>'; }
 
 /* ---------- UI themes: the editor's own look (not the diagram). Remembered in this browser's preferences. ---------- */
 /* The app theme dresses the app (menus, panels, toolbar), never the diagram: the canvas stays the diagram's own. The same
@@ -4452,7 +4460,7 @@ function menuDefs() {
   const chk = (v) => ({ check: !!v });
   return {
     File: S.embed ? [
-      { t: 'Done', c: 'embedDone', hint: 'Return the diagram to the document' }, { t: 'Cancel', c: 'embedCancel', hint: 'Close without returning changes' }
+      { t: 'Done', c: 'embedDone', sc: 'put it into the document' }, { t: 'Cancel', c: 'embedCancel' }
     ] : [
       { t: 'New', c: 'new' }, { t: 'Open…', c: 'open', sc: 'Ctrl+O' }, { t: 'Open recent', sub: recentMenu() }, '-',
       { t: 'Save', c: 'save', sc: 'Ctrl+S' }, { t: 'Save as…', c: 'saveAs', sc: 'Ctrl+Shift+S' }, '-',
@@ -4468,14 +4476,14 @@ function menuDefs() {
     ],
     View: [
       { t: 'Zoom in', c: 'zoomIn', sc: 'Ctrl++' }, { t: 'Zoom out', c: 'zoomOut', sc: 'Ctrl+-' }, { t: 'Actual size', c: 'zoom100', sc: 'Ctrl+0' }, { t: 'Fit to screen', c: 'fit', sc: 'Ctrl+Shift+H' }, '-',
-      Object.assign({ t: 'Screenshot mode (hide grid, rulers, guides, selection)', c: 'toggleClean' }, chk(S.clean)), { t: 'App theme', sub: UI_THEMES.map(t => ({ t: t.label + (t.sub ? ' (' + t.sub + ')' : ''), check: currentUiTheme() === t.id, fn: () => { applyUiTheme(t.id); toast('App theme: ' + t.label); } })) }, { t: 'Canvas background colour…', c: 'canvasBg' }, '-',
+      Object.assign({ t: 'Screenshot mode', c: 'toggleClean' }, chk(S.clean)), { t: 'App theme', sub: UI_THEMES.map(t => ({ t: t.label, sc: t.sub || (t.dark ? 'dark' : ''), check: currentUiTheme() === t.id, fn: () => { applyUiTheme(t.id); toast('App theme: ' + t.label); } })) }, { t: 'Canvas background colour…', c: 'canvasBg' }, '-',
       Object.assign({ t: 'Show grid', c: 'toggleGrid' }, chk(pg.gridVisible)), Object.assign({ t: 'Snap to grid', c: 'toggleSnap' }, chk(pg.grid)),
       Object.assign({ t: 'Smart guides', c: 'toggleSmart' }, chk(pg.smartGuides)), Object.assign({ t: 'Rulers', c: 'toggleRulers' }, chk(pg.rulers)), '-',
       Object.assign({ t: 'Show guides', c: 'toggleGuides' }, chk(pg.guidesVisible)), Object.assign({ t: 'Lock guides', c: 'lockGuides' }, chk(pg.guidesLocked)),
       { t: 'Distribute selected guides', c: 'distributeGuides', dis: S.selGuides.length < 3 }, { t: 'Clear all guides', c: 'clearGuides', dis: !pg.guides.length }, '-',
       { t: 'Diagram style', sub: STYLE_MODES.filter(m => !m.hidden || S.doc.mode === m.id).map(m => Object.assign({ t: m.label + ': ' + m.hint, c: 'style' + m.label }, chk(S.doc.mode === m.id))) }, { t: 'Toggle line hops on all lines', c: 'hopsAll' }, '-',
-      { t: 'Shape panel', sub: PANEL_MODES.filter(m => m[0] !== 'autoshow').map(([id, label, hint]) => ({ t: label + ': ' + hint, check: panelMode('pal') === id, fn: () => setPanelMode('pal', id) })) },
-      { t: 'Format panel', sub: PANEL_MODES.map(([id, label, hint]) => ({ t: label + ': ' + hint, check: panelMode('fmt') === id, fn: () => setPanelMode('fmt', id) })) }
+      { t: 'Shape panel', sub: PANEL_MODES.filter(m => m[0] !== 'autoshow').map(([id, label, hint]) => ({ t: label, sc: hint, check: panelMode('pal') === id, fn: () => setPanelMode('pal', id) })) },
+      { t: 'Format panel', sub: PANEL_MODES.map(([id, label, hint]) => ({ t: label, sc: hint, check: panelMode('fmt') === id, fn: () => setPanelMode('fmt', id) })) }
     ],
     Arrange: [
       { t: 'Align', sub: [{ t: 'Left', c: 'alignL' }, { t: 'Centre', c: 'alignC' }, { t: 'Right', c: 'alignR' }, '-', { t: 'Top', c: 'alignT' }, { t: 'Middle', c: 'alignM' }, { t: 'Bottom', c: 'alignB' }], dis: !multi },
@@ -4539,31 +4547,36 @@ function contextMenu(ev) {
 /* ---------- toolbar ---------- */
 function buildToolbar() {
   const tb = $('#toolbar'); tb.innerHTML = '';
-  const B = (ic, title, cmd, extra) => { const b = document.createElement('button'); b.className = 'tb'; b.title = title; b.innerHTML = icon(ic) + (extra || ''); b.onclick = () => runCommand(cmd); b.dataset.cmd = cmd; tb.appendChild(b); return b; };
+  const TOOL = { new: 'new', open: 'open', save: 'save', undo: 'undo', redo: 'redo', delete: 'delete', zoomOut: 'zoom-out', zoom100: 'zoom', zoomIn: 'zoom-in', fit: 'fit', styleMenu: 'style', toggleClean: 'screenshot', exportMenu: 'export', embedCancel: 'cancel', embedDone: 'done' };   // data-tool: the names the contract checks in every studio
+  const B = (ic, title, cmd, extra) => { const b = document.createElement('button'); b.className = 'tb'; b.title = title; b.innerHTML = icon(ic) + (extra || ''); b.onclick = () => runCommand(cmd); b.dataset.cmd = cmd; if (TOOL[cmd]) b.dataset.tool = TOOL[cmd]; tb.appendChild(b); return b; };
   const sep = () => { const s = document.createElement('div'); s.className = 'tbsep'; tb.appendChild(s); };
+  // the same order as Data Model Studio and Mind Map Studio: file and edit tools at the left; at the right zoom, then the
+  // diagram style and Screenshot mode, then Export on its own or Cancel and Done inside Document Studio
   if (!S.embed) { B('newDoc', 'New diagram (a new file)', 'new'); B('open', 'Open (Ctrl+O)', 'open'); B('save', 'Save (Ctrl+S)', 'save').id = 'saveBtn'; sep(); }
-  B('undo', 'Undo (Ctrl+Z)', 'undo'); B('redo', 'Redo (Ctrl+Y)', 'redo'); B('trash', 'Delete', 'delete'); sep();
-  B('zoomOut', 'Zoom out (Ctrl+-)', 'zoomOut');
-  const zl = document.createElement('button'); zl.className = 'tb'; zl.id = 'zoomLabel'; zl.title = 'Actual size'; zl.onclick = () => runCommand('zoom100'); tb.appendChild(zl);
-  B('zoomIn', 'Zoom in (Ctrl++)', 'zoomIn'); B('fit', 'Fit to screen (Ctrl+Shift+H)', 'fit'); sep();
+  B('undo', 'Undo (Ctrl+Z)', 'undo'); B('redo', 'Redo (Ctrl+Y)', 'redo'); B('trash', 'Delete (Del)', 'delete'); sep();
   B('line', 'Add a line (or drag from any connection point)', 'addLine', '<span>Line</span>'); sep();
   for (const a of ['alignL', 'alignC', 'alignR', 'alignT', 'alignM', 'alignB']) B(a, { alignL: 'Align left', alignC: 'Align centre', alignR: 'Align right', alignT: 'Align top', alignM: 'Align middle', alignB: 'Align bottom' }[a], a);
   B('distH', 'Distribute horizontally', 'distH'); B('distV', 'Distribute vertically', 'distV'); sep();
-  B('group', 'Group (Ctrl+G)', 'group'); B('ungroup', 'Ungroup (Ctrl+Shift+G)', 'ungroup'); B('front', 'Bring to front', 'toFront'); B('back', 'Send to back', 'toBack'); sep();
+  B('group', 'Group (Ctrl+G)', 'group'); B('ungroup', 'Ungroup (Ctrl+Shift+G)', 'ungroup'); B('front', 'Bring to front (Ctrl+Shift+F)', 'toFront'); B('back', 'Send to back (Ctrl+Shift+B)', 'toBack'); sep();
   B('arrange', 'Auto-arrange shapes', 'arrangeShapes');
-  const sk = B('st_outline', 'Diagram style: how this diagram and its picture look', 'styleMenu', '<span class="stName">Outline</span>' + icon('chev').replace('<svg ', '<svg class="chev" ')); sk.id = 'styleBtn'; sep();
-  const cb = B('fit', 'Screenshot mode: hide grid, rulers, guides and selection (click again to leave)', 'toggleClean', '<span>Screenshot</span>'); cb.id = 'cleanBtn'; cb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/></svg><span>Screenshot</span>'; sep();
-  if (!S.embed) B('exportI', 'Export: draw.io, PNG, SVG or PDF', 'exportMenu', '<span>Export</span>').id = 'exportBtn';
+  const sp = document.createElement('div'); sp.className = 'tbspacer'; tb.appendChild(sp);
+  B('zoomOut', 'Zoom out (Ctrl+-)', 'zoomOut');
+  const zl = document.createElement('button'); zl.className = 'tb'; zl.id = 'zoomLabel'; zl.title = 'Actual size (Ctrl+0)'; zl.onclick = () => runCommand('zoom100'); zl.dataset.tool = 'zoom'; tb.appendChild(zl);
+  B('zoomIn', 'Zoom in (Ctrl++)', 'zoomIn'); sep(); B('fit', 'Fit to screen (Ctrl+Shift+H)', 'fit', '<span>Fit</span>'); sep();
+  const sk = B('st_outline', 'Diagram style: how this diagram and its picture look', 'styleMenu'); sk.id = 'styleBtn'; sk.setAttribute('aria-haspopup', 'menu'); sep();
+  const cb = B('fit', 'Screenshot mode: only the diagram, for a clean screenshot (click again to leave)', 'toggleClean'); cb.id = 'cleanBtn'; cb.innerHTML = sharedIcon('camera'); cb.setAttribute('aria-label', 'Screenshot'); cb.setAttribute('aria-pressed', 'false');
+  if (!S.embed) { sep(); const ex = B('exportI', 'Export: draw.io, PNG, SVG or PDF', 'exportMenu', '<span>Export</span>'); ex.id = 'exportBtn'; ex.setAttribute('aria-haspopup', 'menu'); }
   else {
-    const cn = B('undo', 'Close without returning changes', 'embedCancel', '<span>Cancel</span>'); cn.id = 'embedCancel'; cn.innerHTML = '<span>Cancel</span>'; cn.classList.add('outlined');
-    const dn = B('tick', 'Return the diagram to the document', 'embedDone', '<span>Done</span>'); dn.id = 'embedDone'; dn.classList.add('primary');
+    const cn = B('undo', 'Close without changing the document', 'embedCancel'); cn.id = 'embedCancel'; cn.innerHTML = '<span>Cancel</span>'; cn.classList.add('outlined', 'endbtn');
+    const dn = B('tick', 'Put this diagram into the document', 'embedDone', '<span>Done</span>'); dn.id = 'embedDone'; dn.classList.add('primary');
   }
+  if (S.doc) updateToolbar();
   updateZoomLabel();
 }
 function updateToolbar() {
   const sk = $('#styleBtn');
-  if (sk) { const m = STYLE_MODES.find(x => x.id === S.doc.mode) || STYLE_MODES[0]; sk.innerHTML = icon('st_' + m.id) + '<span class="stName">' + m.label + '</span>' + icon('chev').replace('<svg ', '<svg class="chev" '); sk.title = 'Diagram style: ' + m.label; sk.classList.toggle('on', m.id !== 'outline'); }
-  const cl = $('#cleanBtn'); if (cl) cl.classList.toggle('on', !!S.clean);
+  if (sk) { const m = STYLE_MODES.find(x => x.id === S.doc.mode) || STYLE_MODES[0]; sk.innerHTML = sharedIcon('palette') + '<span class="stName">' + m.label + '</span>' + icon('chev').replace('<svg ', '<svg class="chev" '); }
+  const cl = $('#cleanBtn'); if (cl) { cl.classList.toggle('on', !!S.clean); cl.setAttribute('aria-pressed', S.clean ? 'true' : 'false'); }
 }
 // Export: one menu, as in Data Model Studio
 function exportMenu() {
@@ -6137,7 +6150,9 @@ function checkAutosave(manual) {
 }
 function updateTitle() {
   // labelled, as in Data Model Studio: the file on its own; in Document Studio, the diagram's title there (not a file)
-  const dt = $('#docTitle'); dt.innerHTML = '<span class="dtl">' + (S.embed ? 'Diagram:' : 'Filename:') + '</span> ' + esc(S.embed ? (EMBED.title || 'Untitled diagram') : S.file.name);
+  // the name in bold and its extension muted, as in the other studios
+  const nm = S.embed ? (EMBED.title || 'Untitled diagram') : S.file.name, dot = S.embed ? -1 : nm.lastIndexOf('.');
+  const dt = $('#docTitle'); dt.innerHTML = '<span class="dtl">' + (S.embed ? 'Diagram:' : 'Filename:') + '</span> <span class="dtn">' + esc(dot > 0 ? nm.slice(0, dot) : nm) + '</span>' + (dot > 0 ? '<span class="dte">' + esc(nm.slice(dot)) + '</span>' : '');
   dt.title = S.embed ? 'The diagram\'s title in the document' : 'Click to rename'; dt.classList.toggle('fixed', !!S.embed);
   const sb = $('#saveBtn'); if (sb) { sb.classList.toggle('has', !!S.dirty); sb.title = 'Save (Ctrl+S)' + (S.dirty ? ': unsaved changes' : ''); } document.title = S.file.name + (S.dirty ? ' (unsaved)' : '') + ' · ' + APP_NAME;
 }
@@ -6679,7 +6694,7 @@ function prefixSvgIds(svg, p) {
 }
 COMMANDS.embedDone = embedDone;
 COMMANDS.embedCancel = embedCancel;
-Object.assign(window.DiagramStudio, { mkHsvPicker, hexToHsv, hsvToHex, embedDone, embedCancel, embedNotice, setPanelMode, applyPanels, NEW_STYLE, setColourKey, fitCardBody, cardTint, makeCardBody, prefixSvgIds, EMBED, pasteXml, pasteXmlText, drawioXmlFrom, shapeKind, copyStyle, pasteStyle });
+Object.assign(window.DiagramStudio, { menuDefs, mkHsvPicker, hexToHsv, hsvToHex, embedDone, embedCancel, embedNotice, setPanelMode, applyPanels, NEW_STYLE, setColourKey, fitCardBody, cardTint, makeCardBody, prefixSvgIds, EMBED, pasteXml, pasteXmlText, drawioXmlFrom, shapeKind, copyStyle, pasteStyle });
 
 })();
 </script>
